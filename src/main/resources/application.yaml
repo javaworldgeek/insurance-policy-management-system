@@ -1,3 +1,54 @@
+
+# ==========================================
+# APPLICATION CONFIGURATION
+# ==========================================
 spring:
   application:
-    name: insurance-policy-service
+    name: insurance-policy-management
+
+  # ========================================
+  # DATABASE CONFIGURATION
+  # ========================================
+  datasource:
+    url: jdbc:postgresql://localhost:5432/insurance_db
+    username: postgres
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+    # HikariCP Connection Pool
+    hikari:
+      pool-name: InsuranceHikariPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  # ========================================
+  # JPA / HIBERNATE CONFIGURATION
+  # ========================================
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+    show-sql: true
+
+    properties:
+      hibernate:
+        format_sql: true
+
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+# ==========================================
+# SERVER CONFIGURATION
+# ==========================================
+server:
+  port: 8080
+
+# ==========================================
+# LOGGING CONFIGURATION
+# ==========================================
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    com.zaxxer.hikari: INFO
+    org.springframework.orm.jpa: INFO
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
