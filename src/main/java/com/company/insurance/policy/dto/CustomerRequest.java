@@ -1,21 +1,30 @@
 
 package com.company.insurance.policy.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class CustomerRequest {
 
+    @NotBlank(message = "First name is required")
+    @Size(max = 100, message = "First name cannot exceed 100 characters")
     private String firstName;
 
+    @NotBlank(message = "Last name is required")
+    @Size(max = 100, message = "Last name cannot exceed 100 characters")
     private String lastName;
 
+    @NotBlank(message = "Email is required")
+    @Email(message = "Please provide a valid email address")
+    @Size(max = 254, message = "Email cannot exceed 254 characters")
     private String email;
 
     private String phone;
 
-    // Default constructor
     public CustomerRequest() {
     }
 
-    // Parameterized constructor
     public CustomerRequest(String firstName, String lastName,
                            String email, String phone) {
         this.firstName = firstName;
@@ -23,8 +32,6 @@ public class CustomerRequest {
         this.email = email;
         this.phone = phone;
     }
-
-    // Getters and Setters
 
     public String getFirstName() {
         return firstName;
