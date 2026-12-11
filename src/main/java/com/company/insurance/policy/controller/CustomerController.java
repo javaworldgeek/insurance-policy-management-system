@@ -1,8 +1,10 @@
 
 package com.company.insurance.policy.controller;
 
+import com.company.insurance.policy.dto.Customer360Response;
 import com.company.insurance.policy.dto.CustomerRequest;
 import com.company.insurance.policy.dto.CustomerResponse;
+import com.company.insurance.policy.service.Customer360Service;
 import com.company.insurance.policy.service.CustomerService;
 
 import org.springframework.http.HttpStatus;
@@ -17,10 +19,15 @@ import java.util.UUID;
 public class CustomerController {
 
     private final CustomerService customerService;
+    private final Customer360Service customer360Service;
 
     // Constructor injection
-    public CustomerController(CustomerService customerService) {
+    public CustomerController(
+        CustomerService customerService,
+        Customer360Service customer360Service) {
+
         this.customerService = customerService;
+        this.customer360Service = customer360Service;
     }
 
     // 1. Create Customer
@@ -55,5 +62,16 @@ public class CustomerController {
                 customerService.getAllCustomers();
 
         return ResponseEntity.ok(customers);
+    }
+
+    // 4. Get Customer 360 View
+    @GetMapping("/{id}/360")
+    public ResponseEntity<Customer360Response> getCustomer360(
+            @PathVariable UUID id) {
+
+        Customer360Response response =
+                customer360Service.getCustomer360(id);
+
+        return ResponseEntity.ok(response);
     }
 }
