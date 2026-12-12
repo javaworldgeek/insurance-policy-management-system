@@ -1,15 +1,19 @@
 
 package com.company.insurance.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 import com.company.insurance.policy.exception.CustomerNotFoundException;
 import com.company.insurance.policy.exception.InsuranceProductNotFoundException;
 import com.company.insurance.policy.exception.PolicyApplicationNotFoundException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,78 +21,98 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-        // 1. Customer Not Found
-        @ExceptionHandler(CustomerNotFoundException.class)
-        public ResponseEntity<ApiErrorResponse> handleCustomerNotFound(
-                        CustomerNotFoundException exception) {
+    private static final Logger log =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-                ApiErrorResponse errorResponse = new ApiErrorResponse(
-                                LocalDateTime.now(),
-                                HttpStatus.NOT_FOUND.value(),
-                                "NOT_FOUND",
-                                exception.getMessage(),
-                                List.of());
+    // 1. Resource Not Found Exceptions
+    @ExceptionHandler({
+            CustomerNotFoundException.class,
+            InsuranceProductNotFoundException.class,
+            PolicyApplicationNotFoundException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleResourceNotFound(
+            Exception exception) {
 
-                return ResponseEntity
-                                .status(HttpStatus.NOT_FOUND)
-                                .body(errorResponse);
-        }
+        log.warn("Resource not found: {}", exception.getMessage());
 
-        // 2. Insurance Product Not Found
-        @ExceptionHandler(InsuranceProductNotFoundException.class)
-        public ResponseEntity<ApiErrorResponse> handleInsuranceProductNotFound(
-                        InsuranceProductNotFoundException exception) {
+        ApiErrorResponse errorResponse = new ApiErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.NOT_FOUND.value(),
+                "NOT_FOUND",
+                exception.getMessage(),
+                List.of()
+        );
 
-                ApiErrorResponse errorResponse = new ApiErrorResponse(
-                                LocalDateTime.now(),
-                                HttpStatus.NOT_FOUND.value(),
-                                "NOT_FOUND",
-                                exception.getMessage(),
-                                List.of());
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(errorResponse);
+    }
 
-                return ResponseEntity
-                                .status(HttpStatus.NOT_FOUND)
-                                .body(errorResponse);
-        }
+    // 2. Bean Validation Errors
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleValidationException(
+            MethodArgumentNotValidException exception) {
 
-        // 3. Policy Application Not Found
-        @ExceptionHandler(PolicyApplicationNotFoundException.class)
-        public ResponseEntity<ApiErrorResponse> handlePolicyApplicationNotFound(
-                        PolicyApplicationNotFoundException exception) {
+        List<String> validationErrors = exception.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getField() + ": "
+                        + error.getDefaultMessage())
+                .toList();
 
-                ApiErrorResponse errorResponse = new ApiErrorResponse(
-                                LocalDateTime.now(),
-                                HttpStatus.NOT_FOUND.value(),
-                                "NOT_FOUND",
-                                exception.getMessage(),
-                                List.of());
+        log.warn("Request validation failed: {}", validationErrors);
 
-                return ResponseEntity
-                                .status(HttpStatus.NOT_FOUND)
-                                .body(errorResponse);
-        }
+        ApiErrorResponse errorResponse = new ApiErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "BAD_REQUEST",
+                "Validation failed",
+                validationErrors
+        );
 
-        // 4. Validation Errors
-        @ExceptionHandler(MethodArgumentNotValidException.class)
-        public ResponseEntity<ApiErrorResponse> handleValidationException(
-                        MethodArgumentNotValidException exception) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(errorResponse);
+    }
 
-                List<String> validationErrors = exception.getBindingResult()
-                                .getFieldErrors()
-                                .stream()
-                                .map(error -> error.getField() + ": " +
-                                                error.getDefaultMessage())
-                                .toList();
+    // 3. Malformed JSON Request
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiErrorResponse> handleMalformedJson(
+            HttpMessageNotReadableException exception) {
 
-                ApiErrorResponse errorResponse = new ApiErrorResponse(
-                                LocalDateTime.now(),
-                                HttpStatus.BAD_REQUEST.value(),
-                                "BAD_REQUEST",
-                                "Validation failed",
-                                validationErrors);
+        log.warn("Malformed or unreadable JSON request body: {}",
+                exception.getMessage());
 
-                return ResponseEntity
-                                .status(HttpStatus.BAD_REQUEST)
-                                .body(errorResponse);
-        }
+        ApiErrorResponse errorResponse = new ApiErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "BAD_REQUEST",
+                "Malformed or invalid JSON request body",
+                List.of()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(errorResponse);
+    }
+
+    // 4. Unexpected Application Exceptions
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleGlobalException(
+            Exception exception) {
+
+        log.error("Unexpected application error occurred", exception);
+
+        ApiErrorResponse errorResponse = new ApiErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                "INTERNAL_SERVER_ERROR",
+                "An unexpected error occurred. Please contact support.",
+                List.of()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(errorResponse);
+    }
 }
