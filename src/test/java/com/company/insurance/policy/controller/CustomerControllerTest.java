@@ -2,6 +2,7 @@
 package com.company.insurance.policy.controller;
 
 import com.company.insurance.exception.GlobalExceptionHandler;
+import com.company.insurance.policy.dto.Customer360Response;
 import com.company.insurance.policy.dto.CustomerResponse;
 import com.company.insurance.policy.exception.CustomerNotFoundException;
 import com.company.insurance.policy.service.Customer360Service;
@@ -178,6 +179,42 @@ class CustomerControllerTest {
                         .value("Malformed or invalid JSON request body"));
     }
 
+    // 8. Retrieve consolidated Customer 360 information
+    @Test
+    void shouldReturnCustomer360ResponseSuccessfully() throws Exception {
+
+        UUID customerId = UUID.randomUUID();
+
+        CustomerResponse customerResponse =
+                buildCustomerResponse(customerId);
+
+        Customer360Response customer360Response =
+                new Customer360Response(
+                        customerResponse,
+                        List.of(),
+                        List.of()
+                );
+
+        when(customer360Service.getCustomer360(customerId))
+                .thenReturn(customer360Response);
+
+        mockMvc.perform(get(BASE_URL + "/" + customerId + "/360"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.customer.id")
+                        .value(customerId.toString()))
+                .andExpect(jsonPath("$.customer.firstName")
+                        .value("John"))
+                .andExpect(jsonPath("$.customer.lastName")
+                        .value("Smith"))
+                .andExpect(jsonPath("$.applications.length()")
+                        .value(0))
+                .andExpect(jsonPath("$.policies.length()")
+                        .value(0));
+
+        verify(customer360Service).getCustomer360(customerId);
+    }
+
+    // Helper method to build CustomerResponse
     private CustomerResponse buildCustomerResponse(UUID customerId) {
 
         CustomerResponse response = new CustomerResponse();
