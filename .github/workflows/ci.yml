@@ -1,4 +1,4 @@
-﻿name: CI - Insurance Policy Management System
+name: CI - Insurance Policy Management System
 
 on:
   push:
@@ -16,15 +16,15 @@ permissions:
 
 jobs:
   ci:
-    name: Initial CI Environment Setup
+    name: Maven Build - Java 21
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -36,7 +36,8 @@ jobs:
       - name: Verify Maven Wrapper
         run: ./mvnw --version
 
-      - name: Display CI environment
-        run: |
-          echo "Insurance Policy Management System"
-          echo "Initial GitHub Actions setup successful"
+      - name: Clean and compile application
+        run: ./mvnw -B -ntp clean compile
+
+      - name: Package Spring Boot application
+        run: ./mvnw -B -ntp package -DskipTests
