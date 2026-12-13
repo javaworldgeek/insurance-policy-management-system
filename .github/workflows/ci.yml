@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   ci:
-    name: Maven Build - Java 21
+    name: Maven Build and Test - Java 21
     runs-on: ubuntu-latest
 
     steps:
@@ -36,8 +36,5 @@ jobs:
       - name: Verify Maven Wrapper
         run: ./mvnw --version
 
-      - name: Clean and compile application
-        run: ./mvnw -B -ntp clean compile
-
-      - name: Package Spring Boot application
-        run: ./mvnw -B -ntp package -DskipTests
+      - name: Clean, test, package and verify
+        run: ./mvnw -B -ntp clean verify
