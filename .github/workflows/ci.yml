@@ -1,0 +1,42 @@
+﻿name: CI - Insurance Policy Management System
+
+on:
+  push:
+    branches:
+      - feature/day-11-ci-cd
+
+  pull_request:
+    branches:
+      - develop
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Initial CI Environment Setup
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Verify Java installation
+        run: java -version
+
+      - name: Verify Maven Wrapper
+        run: ./mvnw --version
+
+      - name: Display CI environment
+        run: |
+          echo "Insurance Policy Management System"
+          echo "Initial GitHub Actions setup successful"
