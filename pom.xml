@@ -16,7 +16,7 @@
     <!-- Project Information -->
     <groupId>com.company</groupId>
     <artifactId>insurance-policy-service</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
     <name>insurance-policy-service</name>
     <description>Insurance Policy Management System</description>
     <packaging>jar</packaging>

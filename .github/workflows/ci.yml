@@ -43,6 +43,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: insurance-policy-service-jar
-          path: target/insurance-policy-service-0.0.1-SNAPSHOT.jar
+          path: target/insurance-policy-service-*.jar
           if-no-files-found: error
           retention-days: 14
