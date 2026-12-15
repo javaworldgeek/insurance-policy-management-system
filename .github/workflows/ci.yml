@@ -3,7 +3,8 @@ name: CI - Insurance Policy Management System
 on:
   push:
     branches:
-      - feature/day-12-artifact-management
+      - 'feature/**'
+      - develop
 
   pull_request:
     branches:
