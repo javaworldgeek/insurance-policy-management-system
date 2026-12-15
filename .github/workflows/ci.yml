@@ -3,7 +3,7 @@ name: CI - Insurance Policy Management System
 on:
   push:
     branches:
-      - feature/day-11-ci-cd
+      - feature/day-12-artifact-management
 
   pull_request:
     branches:
@@ -38,3 +38,11 @@ jobs:
 
       - name: Clean, test, package and verify
         run: ./mvnw -B -ntp clean verify
+
+      - name: Upload executable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: insurance-policy-service-jar
+          path: target/insurance-policy-service-0.0.1-SNAPSHOT.jar
+          if-no-files-found: error
+          retention-days: 14
