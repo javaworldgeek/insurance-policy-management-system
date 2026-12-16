@@ -1,9 +1,14 @@
 name: CI - Insurance Policy Management System
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
-      - feature/day-11-ci-cd
+      - 'feature/**'
+      - develop
 
   pull_request:
     branches:
@@ -16,7 +21,7 @@ permissions:
 
 jobs:
   ci:
-    name: Maven Build and Test - Java 21
+    name: Maven Build, Test and Package - Java 21
     runs-on: ubuntu-latest
 
     steps:
@@ -38,3 +43,81 @@ jobs:
 
       - name: Clean, test, package and verify
         run: ./mvnw -B -ntp clean verify
+
+      - name: Upload executable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: insurance-policy-service-jar
+          path: target/insurance-policy-service-*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+  artifact_validation:
+    name: Download and Validate Build Artifact
+    runs-on: ubuntu-latest
+    needs: ci
+
+    steps:
+      - name: Download executable JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: insurance-policy-service-jar
+          path: downloaded-artifact
+
+      - name: Verify downloaded artifact
+        run: |
+          echo "Downloaded artifact:"
+          ls -lh downloaded-artifact/
+
+          JAR_FILE=$(find downloaded-artifact -maxdepth 1 -name '*.jar' -print -quit)
+
+          if [ -z "$JAR_FILE" ]; then
+            echo "ERROR: Executable JAR not found"
+            exit 1
+          fi
+
+          echo "Artifact validation successful"
+          echo "SHA-256 checksum:"
+          sha256sum "$JAR_FILE"
+
+  deploy_dev:
+    name: DEV Deployment Simulation
+    runs-on: ubuntu-latest
+    needs: artifact_validation
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+
+    environment:
+      name: DEV
+
+    steps:
+      - name: Download executable JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: insurance-policy-service-jar
+          path: deployment-artifact
+
+      - name: Verify deployment artifact
+        run: |
+          JAR_FILE=$(find deployment-artifact -maxdepth 1 -name '*.jar' -print -quit)
+
+          if [ -z "$JAR_FILE" ]; then
+            echo "ERROR: Deployment artifact not found"
+            exit 1
+          fi
+
+          echo "Ready for DEV deployment:"
+          ls -lh "$JAR_FILE"
+
+          echo "SHA-256 checksum:"
+          sha256sum "$JAR_FILE"
+
+      - name: Simulate DEV deployment
+        run: |
+          echo "=================================="
+          echo "DEV DEPLOYMENT SIMULATION"
+          echo "=================================="
+          echo "Application: Insurance Policy Management System"
+          echo "Environment: DEV"
+          echo "Deployment method: Existing JAR artifact"
+          echo "Maven rebuild: Not performed"
+          echo "Deployment simulation successful"
