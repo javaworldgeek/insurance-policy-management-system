@@ -31,6 +31,10 @@ WORKDIR /app
 RUN groupadd --system spring && \
     useradd --system --gid spring --create-home --uid 10001 spring
 
+# Create log directories and grant ownership to the application user
+RUN mkdir -p /app/logs/archive && \
+    chown -R spring:spring /app/logs
+
 # Copy only the executable JAR from the builder
 COPY --from=builder --chown=spring:spring \
     /workspace/target/insurance-policy-service-0.1.0-SNAPSHOT.jar \

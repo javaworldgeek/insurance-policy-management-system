@@ -1,0 +1,70 @@
+services:
+
+  # ==========================================
+  # PostgreSQL Database
+  # ==========================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: ipms-postgres
+
+    environment:
+      POSTGRES_DB: insurance_db
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+    networks:
+      - ipms-network
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    restart: unless-stopped
+
+
+  # ==========================================
+  # Spring Boot Application
+  # ==========================================
+  app:
+    image: insurance-policy-service:0.1.0-snapshot-multistage
+    container_name: ipms-app
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/insurance_db
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - ipms-network
+
+    restart: unless-stopped
+
+
+# ==========================================
+# Persistent Database Storage
+# ==========================================
+volumes:
+  postgres-data:
+    name: ipms-postgres-data
+
+
+# ==========================================
+# Private Docker Network
+# ==========================================
+networks:
+  ipms-network:
+    name: ipms-network
+    driver: bridge
