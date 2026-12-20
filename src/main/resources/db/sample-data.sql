@@ -19,11 +19,45 @@ INSERT INTO customers (
 
 -- 2. Insurance products
 INSERT INTO insurance_products (
-    id, product_code, product_name, active
+    id,
+    product_code,
+    product_name,
+    minimum_coverage_amount,
+    maximum_coverage_amount,
+    effective_from,
+    effective_to,
+    active
 ) VALUES
-    ('20000000-0000-0000-0000-000000000001', 'MOTOR-COMP', 'Comprehensive Motor Insurance', TRUE),
-    ('20000000-0000-0000-0000-000000000002', 'HEALTH-FAM', 'Family Health Insurance', TRUE),
-    ('20000000-0000-0000-0000-000000000003', 'HOME-PROT', 'Home Protection Insurance', TRUE);
+    (
+        '20000000-0000-0000-0000-000000000001',
+        'MOTOR-COMP',
+        'Comprehensive Motor Insurance',
+        100000.00,
+        10000000.00,
+        DATE '2026-01-01',
+        NULL,
+        TRUE
+    ),
+    (
+        '20000000-0000-0000-0000-000000000002',
+        'HEALTH-FAM',
+        'Family Health Insurance',
+        100000.00,
+        5000000.00,
+        DATE '2026-01-01',
+        NULL,
+        TRUE
+    ),
+    (
+        '20000000-0000-0000-0000-000000000003',
+        'HOME-PROT',
+        'Home Protection Insurance',
+        500000.00,
+        20000000.00,
+        DATE '2026-01-01',
+        NULL,
+        TRUE
+    );
 
 -- 3. Policy applications
 INSERT INTO policy_applications (

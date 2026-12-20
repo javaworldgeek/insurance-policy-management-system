@@ -9,4 +9,6 @@ spring:
   sql:
     init:
       mode: always
-      schema-locations: classpath:db/schema.sql
+      schema-locations:
+        - classpath:db/schema.sql
+        - classpath:db/day14-risk-assessment-schema.sql
