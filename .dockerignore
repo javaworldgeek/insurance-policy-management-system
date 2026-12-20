@@ -1,0 +1,16 @@
+# Exclude everything by default
+*
+
+# Include Maven project configuration
+!pom.xml
+!mvnw
+!.mvn/
+!.mvn/**
+
+# Include application source
+!src/
+!src/**
+
+# Docker build files
+!Dockerfile
+!.dockerignore

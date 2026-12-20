@@ -1,0 +1,18 @@
+# ==========================================
+# DOCKER ENVIRONMENT CONFIGURATION
+# ==========================================
+
+spring:
+  config:
+    import: "configtree:/run/secrets/"
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/insurance_db}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    driver-class-name: org.postgresql.Driver
+
+    hikari:
+      pool-name: InsuranceHikariPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
