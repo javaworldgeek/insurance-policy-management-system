@@ -1,0 +1,14 @@
+# ==========================================
+# TEST DATABASE INITIALIZATION
+# ==========================================
+
+spring:
+  jpa:
+    open-in-view: false
+
+  sql:
+    init:
+      mode: always
+      schema-locations:
+        - classpath:db/schema.sql
+        - classpath:db/day14-risk-assessment-schema.sql

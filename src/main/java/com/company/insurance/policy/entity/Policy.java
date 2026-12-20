@@ -1,4 +1,3 @@
-
 package com.company.insurance.policy.entity;
 
 import jakarta.persistence.*;
@@ -40,7 +39,7 @@ public class Policy {
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
-    @Column(name = "end_date")
+    @Column(name = "end_date", nullable = false)
     private LocalDate endDate;
 
     @Column(name = "premium",
@@ -48,6 +47,14 @@ public class Policy {
             scale = 2,
             nullable = false)
     private BigDecimal premium;
+
+    @Column(name = "coverage_amount",
+            precision = 14,
+            scale = 2)
+    private BigDecimal coverageAmount;
+
+    @Column(name = "issued_at", nullable = false)
+    private LocalDateTime issuedAt;
 
     @Column(name = "status", nullable = false)
     private String status;

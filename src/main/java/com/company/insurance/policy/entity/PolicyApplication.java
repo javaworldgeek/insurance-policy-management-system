@@ -1,10 +1,10 @@
-
 package com.company.insurance.policy.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -21,9 +21,11 @@ public class PolicyApplication {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "application_number",
+    @Column(
+            name = "application_number",
             nullable = false,
-            unique = true)
+            unique = true
+    )
     private String applicationNumber;
 
     @OneToOne(mappedBy = "application", fetch = FetchType.LAZY)
@@ -40,8 +42,21 @@ public class PolicyApplication {
     @Column(name = "status", nullable = false)
     private String status;
 
-    @Column(name = "requested_start_date")
+    @Column(name = "requested_start_date", nullable = false)
     private LocalDate requestedStartDate;
+
+    @Column(name = "requested_end_date")
+    private LocalDate requestedEndDate;
+
+    @Column(
+            name = "requested_coverage_amount",
+            precision = 14,
+            scale = 2
+    )
+    private BigDecimal requestedCoverageAmount;
+
+    @Column(name = "submitted_at")
+    private LocalDateTime submittedAt;
 
     @OneToMany(
             mappedBy = "application",
@@ -50,6 +65,15 @@ public class PolicyApplication {
             fetch = FetchType.LAZY
     )
     private List<ApplicationStatusHistory> statusHistory =
+            new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "application",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
+    private List<RiskAssessment> riskAssessments =
             new ArrayList<>();
 
     // Audit fields
@@ -70,5 +94,4 @@ public class PolicyApplication {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
-
 }

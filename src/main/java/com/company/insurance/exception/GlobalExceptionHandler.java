@@ -2,8 +2,10 @@
 package com.company.insurance.exception;
 
 import com.company.insurance.policy.exception.CustomerNotFoundException;
+import com.company.insurance.policy.exception.InactiveInsuranceProductException;
 import com.company.insurance.policy.exception.InsuranceProductNotFoundException;
 import com.company.insurance.policy.exception.PolicyApplicationNotFoundException;
+import com.company.insurance.policy.exception.ProductEligibilityException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -115,4 +117,45 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(errorResponse);
     }
+
+    // 4. Inactive Insurance Product
+        @ExceptionHandler(InactiveInsuranceProductException.class)
+        public ResponseEntity<ApiErrorResponse> handleInactiveProduct(
+                InactiveInsuranceProductException exception) {
+
+        log.warn("Inactive insurance product: {}", exception.getMessage());
+
+        ApiErrorResponse errorResponse = new ApiErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.UNPROCESSABLE_ENTITY.value(),
+                "UNPROCESSABLE_ENTITY",
+                exception.getMessage(),
+                List.of()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(errorResponse);
+        }
+
+        // Product Eligibility Business Exceptions
+        @ExceptionHandler(ProductEligibilityException.class)
+        public ResponseEntity<ApiErrorResponse> handleProductEligibilityException(
+                ProductEligibilityException exception) {
+
+        log.warn("Product eligibility validation failed: {}",
+                exception.getMessage());
+
+        ApiErrorResponse errorResponse = new ApiErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.UNPROCESSABLE_ENTITY.value(),
+                "UNPROCESSABLE_ENTITY",
+                exception.getMessage(),
+                List.of()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(errorResponse);
+        }
 }
