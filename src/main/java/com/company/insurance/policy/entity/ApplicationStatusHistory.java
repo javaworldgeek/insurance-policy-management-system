@@ -1,4 +1,3 @@
-
 package com.company.insurance.policy.entity;
 
 import jakarta.persistence.*;
@@ -28,33 +27,19 @@ public class ApplicationStatusHistory {
     @Column(name = "new_status", nullable = false)
     private String newStatus;
 
+    @Column(name = "changed_by", length = 100)
+    private String changedBy;
+
     @Column(name = "changed_at", nullable = false)
     private LocalDateTime changedAt;
 
-    @Column(name = "remarks")
+    @Column(name = "remarks", length = 1000)
     private String remarks;
-
-    // Audit fields
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
 
     @PrePersist
     protected void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
-
-        createdAt = now;
-        updatedAt = now;
-
         if (changedAt == null) {
-            changedAt = now;
+            changedAt = LocalDateTime.now();
         }
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = LocalDateTime.now();
     }
 }

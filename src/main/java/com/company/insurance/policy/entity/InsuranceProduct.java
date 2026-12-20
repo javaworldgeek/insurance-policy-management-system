@@ -1,10 +1,11 @@
-
 package com.company.insurance.policy.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,10 +29,31 @@ public class InsuranceProduct {
     @Column(name = "product_name", nullable = false)
     private String productName;
 
+    // Product eligibility configuration
+
+    @Column(name = "minimum_coverage_amount",
+            nullable = false,
+            precision = 14,
+            scale = 2)
+    private BigDecimal minimumCoverageAmount;
+
+    @Column(name = "maximum_coverage_amount",
+            nullable = false,
+            precision = 14,
+            scale = 2)
+    private BigDecimal maximumCoverageAmount;
+
+    @Column(name = "effective_from", nullable = false)
+    private LocalDate effectiveFrom;
+
+    @Column(name = "effective_to")
+    private LocalDate effectiveTo;
+
     @Column(name = "active", nullable = false)
     private Boolean active;
 
     // Audit fields
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 

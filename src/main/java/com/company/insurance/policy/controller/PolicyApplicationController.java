@@ -1,7 +1,7 @@
-
 package com.company.insurance.policy.controller;
 
 import com.company.insurance.exception.ApiErrorResponse;
+import com.company.insurance.policy.dto.PolicyApplicationRequest;
 import com.company.insurance.policy.dto.PolicyApplicationResponse;
 import com.company.insurance.policy.service.PolicyApplicationService;
 
@@ -14,6 +14,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,6 +37,59 @@ public class PolicyApplicationController {
     public PolicyApplicationController(
             PolicyApplicationService policyApplicationService) {
         this.policyApplicationService = policyApplicationService;
+    }
+
+    // 0. Create a new policy application
+    @PostMapping
+    @Operation(
+        summary = "Create a new policy application",
+        description = "Creates a New Business application after validating the customer and insurance product."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "201",
+            description = "Policy application created successfully",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(
+                    implementation = PolicyApplicationResponse.class
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Invalid application request",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiErrorResponse.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Customer or insurance product not found",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiErrorResponse.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "422",
+            description = "Insurance product is inactive",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiErrorResponse.class)
+            )
+        )
+    })
+    public ResponseEntity<PolicyApplicationResponse> createApplication(
+            @Valid @RequestBody PolicyApplicationRequest request) {
+
+        PolicyApplicationResponse response =
+                policyApplicationService.createApplication(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
     // 1. Get all applications

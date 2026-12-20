@@ -1,4 +1,3 @@
-
 package com.company.insurance.policy.entity;
 
 import org.junit.jupiter.api.Test;
@@ -22,36 +21,32 @@ class ApplicationStatusHistoryTest {
                 new PolicyApplication();
 
         LocalDateTime changedAt = LocalDateTime.now();
-        LocalDateTime createdAt = changedAt.minusMinutes(5);
-        LocalDateTime updatedAt = changedAt.minusMinutes(2);
 
         history.setId(id);
         history.setApplication(application);
         history.setPreviousStatus("DRAFT");
         history.setNewStatus("SUBMITTED");
+        history.setChangedBy("SYSTEM");
         history.setChangedAt(changedAt);
         history.setRemarks("Application submitted");
-        history.setCreatedAt(createdAt);
-        history.setUpdatedAt(updatedAt);
 
         assertAll(
                 () -> assertEquals(id, history.getId()),
                 () -> assertSame(application, history.getApplication()),
                 () -> assertEquals("DRAFT", history.getPreviousStatus()),
                 () -> assertEquals("SUBMITTED", history.getNewStatus()),
+                () -> assertEquals("SYSTEM", history.getChangedBy()),
                 () -> assertEquals(changedAt, history.getChangedAt()),
                 () -> assertEquals(
                         "Application submitted",
                         history.getRemarks()
-                ),
-                () -> assertEquals(createdAt, history.getCreatedAt()),
-                () -> assertEquals(updatedAt, history.getUpdatedAt())
+                )
         );
     }
 
     // 2. Test @PrePersist when changedAt is null
     @Test
-    void shouldInitializeTimestampsWhenChangedAtIsNull() {
+    void shouldInitializeChangedAtWhenNull() {
 
         ApplicationStatusHistory history =
                 new ApplicationStatusHistory();
@@ -62,15 +57,10 @@ class ApplicationStatusHistoryTest {
 
         LocalDateTime afterCreate = LocalDateTime.now();
 
-        assertNotNull(history.getCreatedAt());
-        assertNotNull(history.getUpdatedAt());
         assertNotNull(history.getChangedAt());
 
-        assertFalse(history.getCreatedAt().isBefore(beforeCreate));
-        assertFalse(history.getCreatedAt().isAfter(afterCreate));
-
-        assertEquals(history.getCreatedAt(), history.getUpdatedAt());
-        assertEquals(history.getCreatedAt(), history.getChangedAt());
+        assertFalse(history.getChangedAt().isBefore(beforeCreate));
+        assertFalse(history.getChangedAt().isAfter(afterCreate));
     }
 
     // 3. Test @PrePersist when changedAt is already provided
@@ -88,29 +78,17 @@ class ApplicationStatusHistoryTest {
         history.onCreate();
 
         assertEquals(existingChangedAt, history.getChangedAt());
-
-        assertNotNull(history.getCreatedAt());
-        assertNotNull(history.getUpdatedAt());
-
-        assertEquals(history.getCreatedAt(), history.getUpdatedAt());
-        assertTrue(history.getCreatedAt().isAfter(existingChangedAt));
     }
 
-    // 4. Test @PreUpdate callback
+    // 4. Test changedBy can be optional
     @Test
-    void shouldUpdateUpdatedAtWhenEntityIsUpdated() {
+    void shouldAllowNullChangedBy() {
 
         ApplicationStatusHistory history =
                 new ApplicationStatusHistory();
 
-        LocalDateTime previousUpdatedAt =
-                LocalDateTime.now().minusDays(1);
+        history.setChangedBy(null);
 
-        history.setUpdatedAt(previousUpdatedAt);
-
-        history.onUpdate();
-
-        assertNotNull(history.getUpdatedAt());
-        assertTrue(history.getUpdatedAt().isAfter(previousUpdatedAt));
+        assertNull(history.getChangedBy());
     }
 }
