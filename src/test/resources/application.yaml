@@ -3,6 +3,9 @@
 # ==========================================
 
 spring:
+  jpa:
+    open-in-view: false
+
   sql:
     init:
       mode: always
