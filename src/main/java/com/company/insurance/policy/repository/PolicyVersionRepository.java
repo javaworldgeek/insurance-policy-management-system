@@ -20,4 +20,8 @@ public interface PolicyVersionRepository
     );
 
     List<PolicyVersion> findByTransactionId(UUID transactionId);
+
+    Optional<PolicyVersion> findTopByPolicyPeriodIdOrderByVersionNumberDesc(
+            UUID policyPeriodId
+    );
 }

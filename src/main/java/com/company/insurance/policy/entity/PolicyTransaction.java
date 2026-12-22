@@ -22,7 +22,7 @@ public class PolicyTransaction {
         name = "transaction_number",
         nullable = false,
         unique = true,
-        length = 100
+        length = 50
     )
     private String transactionNumber;
 
@@ -31,7 +31,7 @@ public class PolicyTransaction {
     private Policy policy;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "source_period_id")
+    @JoinColumn(name = "source_period_id", nullable = false)
     private PolicyPeriod sourcePeriod;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -41,7 +41,7 @@ public class PolicyTransaction {
     @Column(name = "transaction_type", nullable = false, length = 30)
     private String transactionType;
 
-    @Column(name = "status", nullable = false, length = 30)
+    @Column(name = "transaction_status", nullable = false, length = 30)
     private String status = "PENDING";
 
     @Column(name = "effective_date", nullable = false)
@@ -54,7 +54,7 @@ public class PolicyTransaction {
     private String reason;
 
     @Column(name = "created_by", length = 100)
-    private String createdBy;
+    private String createdBy = "SYSTEM";
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
