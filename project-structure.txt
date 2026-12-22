@@ -1,263 +1,248 @@
-Insurance Policy Management System (IPMS)
-========================================
-
-Repository Structure
---------------------
+﻿Insurance Policy Management System
+Project structure
+=================
 
 .
-|   .dockerignore
-|   .gitattributes
-|   .gitignore
-|   compose.yaml
-|   Dockerfile
-|   mvnw
-|   mvnw.cmd
-|   pom.xml
-|   project-structure.txt
-|   README.md
-|
-+---.github
-|   \---workflows
-|           ci.yml
-|           release.yml
-|
-+---.mvn
-|   \---wrapper
-|           maven-wrapper.properties
-|
-+---.vscode
-|       settings.json
-|
-+---docs
-|       actuator-and-metrics.md
-|       api-requirements.md
-|       application-architecture.md
-|       business-requirements.md
-|       correlation-id-and-request-logging.md
-|       customer-360-api.md
-|       customer-read-apis.md
-|       database-design-decisions.md
-|       database-entities.md
-|       database-relationships.md
-|       day-07-api-documentation.md
-|       day-08-observability.md
-|       day-09-automated-testing.md
-|       day-10-controller-api-integration-testing.md
-|       day-10-integration-testing-architecture.md
-|       day-10-repository-and-service-integration-testing.md
-|       day-10-test-coverage-and-verification.md
-|       day-10-testcontainers-setup.md
-|       day-11-cicd-fundamentals.md
-|       day-11-cicd-implementation-guide.md
-|       day-11-github-actions-setup.md
-|       day-11-jacoco-quality-gate.md
-|       day-11-maven-build-and-testing.md
-|       day-12-build-artifact-management.md
-|       day-12-deployment-strategy-and-environments.md
-|       day-12-github-actions-cicd-architecture.md
-|       day-12-maven-build-lifecycle.md
-|       day-12-semantic-versioning-and-release-management.md
-|       day-13-container-configuration-and-security.md
-|       day-13-docker-cicd-and-deployment.md
-|       day-13-docker-compose-and-networking.md
-|       day-13-docker-fundamentals.md
-|       day-13-dockerfile-and-image-management.md
-|       day-14-application-creation-and-eligibility.md
-|       day-14-new-business-overview.md
-|       day-14-product-specific-risk-validation.md
-|       day-14-risk-assessment-architecture.md
-|       day-14-testing-and-verification.md
-|       dto-design-decisions.md
-|       functional-requirements.md
-|       git-branching-and-release.md
-|       global-exception-handling.md
-|       insurance-database-erd.drawio
-|       insurance-database-erd.png
-|       insurance-product-read-apis.md
-|       java-data-type-decisions.md
-|       jpa-basics.md
-|       jpa-relationship-decisions.md
-|       logging-configuration.md
-|       mockito-testing.md
-|       observability-testing.md
-|       policy-application-read-apis.md
-|       policy-lifecycle.md
-|       policy-read-service.md
-|       spring-boot-testing.md
-|       test-coverage-and-quality.md
-|       unit-testing-with-junit.md
-|       user-stories.md
-|
-+---src
-|   +---main
-|   |   +---java
-|   |   |   \---com
-|   |   |       \---company
-|   |   |           \---insurance
-|   |   |               |   InsurancePolicyServiceApplication.java
-|   |   |               |
-|   |   |               +---config
-|   |   |               |       OpenApiConfig.java
-|   |   |               |
-|   |   |               +---controller
-|   |   |               |       HealthController.java
-|   |   |               |
-|   |   |               +---exception
-|   |   |               |       ApiErrorResponse.java
-|   |   |               |       GlobalExceptionHandler.java
-|   |   |               |
-|   |   |               +---filter
-|   |   |               |       RequestLoggingFilter.java
-|   |   |               |
-|   |   |               \---policy
-|   |   |                   +---controller
-|   |   |                   |       CustomerController.java
-|   |   |                   |       InsuranceProductController.java
-|   |   |                   |       PolicyApplicationController.java
-|   |   |                   |
-|   |   |                   +---dto
-|   |   |                   |       Customer360Response.java
-|   |   |                   |       CustomerRequest.java
-|   |   |                   |       CustomerResponse.java
-|   |   |                   |       HealthRiskRequest.java
-|   |   |                   |       HomeRiskRequest.java
-|   |   |                   |       InsuranceProductResponse.java
-|   |   |                   |       MotorRiskRequest.java
-|   |   |                   |       PolicyApplicationRequest.java
-|   |   |                   |       PolicyApplicationResponse.java
-|   |   |                   |       PolicyResponse.java
-|   |   |                   |       RiskAssessmentResponse.java
-|   |   |                   |
-|   |   |                   +---entity
-|   |   |                   |       ApplicationStatusHistory.java
-|   |   |                   |       Customer.java
-|   |   |                   |       HealthRiskDetails.java
-|   |   |                   |       HealthRiskMember.java
-|   |   |                   |       HomeRiskDetails.java
-|   |   |                   |       InsuranceProduct.java
-|   |   |                   |       MotorRiskDetails.java
-|   |   |                   |       Policy.java
-|   |   |                   |       PolicyApplication.java
-|   |   |                   |       RiskAssessment.java
-|   |   |                   |
-|   |   |                   +---exception
-|   |   |                   |       CustomerNotFoundException.java
-|   |   |                   |       InactiveInsuranceProductException.java
-|   |   |                   |       InsuranceProductNotFoundException.java
-|   |   |                   |       PolicyApplicationNotFoundException.java
-|   |   |                   |       ProductEligibilityException.java
-|   |   |                   |
-|   |   |                   +---repository
-|   |   |                   |       ApplicationStatusHistoryRepository.java
-|   |   |                   |       CustomerRepository.java
-|   |   |                   |       HealthRiskDetailsRepository.java
-|   |   |                   |       HealthRiskMemberRepository.java
-|   |   |                   |       HomeRiskDetailsRepository.java
-|   |   |                   |       InsuranceProductRepository.java
-|   |   |                   |       MotorRiskDetailsRepository.java
-|   |   |                   |       PolicyApplicationRepository.java
-|   |   |                   |       PolicyRepository.java
-|   |   |                   |       RiskAssessmentRepository.java
-|   |   |                   |
-|   |   |                   \---service
-|   |   |                       |   Customer360Service.java
-|   |   |                       |   CustomerService.java
-|   |   |                       |   InsuranceProductService.java
-|   |   |                       |   PolicyApplicationService.java
-|   |   |                       |   PolicyService.java
-|   |   |                       |   ProductEligibilityService.java
-|   |   |                       |   RiskValidationService.java
-|   |   |                       |
-|   |   |                       \---risk
-|   |   |                               HealthRiskValidator.java
-|   |   |                               HomeRiskValidator.java
-|   |   |                               MotorRiskValidator.java
-|   |   |                               RiskValidationResult.java
-|   |   |                               RiskValidator.java
-|   |   |
-|   |   \---resources
-|   |       |   application-docker.yaml
-|   |       |   application-local.yaml
-|   |       |   application.yaml
-|   |       |   logback-spring.xml
-|   |       |
-|   |       \---db
-|   |               day14-risk-assessment-schema.sql
-|   |               sample-data.sql
-|   |               schema.sql
-|   |
-|   \---test
-|       +---java
-|       |   \---com
-|       |       \---company
-|       |           \---insurance
-|       |               |   InsurancePolicyServiceApplicationTests.java
-|       |               |
-|       |               +---config
-|       |               |       MetricsTestConfiguration.java
-|       |               |       TestcontainersConfiguration.java
-|       |               |
-|       |               +---controller
-|       |               |       HealthControllerTest.java
-|       |               |
-|       |               +---exception
-|       |               |       GlobalExceptionHandlerTest.java
-|       |               |
-|       |               +---filter
-|       |               |       RequestLoggingFilterTest.java
-|       |               |
-|       |               +---integration
-|       |               |       CustomerControllerIntegrationTest.java
-|       |               |       CustomerRepositoryIntegrationTest.java
-|       |               |       CustomerServiceIntegrationTest.java
-|       |               |       PolicyApplicationIntegrationTest.java
-|       |               |       PostgresContainerConnectionTest.java
-|       |               |       RiskValidationIntegrationTest.java
-|       |               |
-|       |               \---policy
-|       |                   +---controller
-|       |                   |       CustomerControllerTest.java
-|       |                   |       InsuranceProductControllerTest.java
-|       |                   |       PolicyApplicationControllerTest.java
-|       |                   |
-|       |                   +---dto
-|       |                   |       Customer360ResponseTest.java
-|       |                   |       CustomerRequestTest.java
-|       |                   |       InsuranceProductResponseTest.java
-|       |                   |       PolicyApplicationResponseTest.java
-|       |                   |       PolicyResponseTest.java
-|       |                   |
-|       |                   +---entity
-|       |                   |       ApplicationStatusHistoryTest.java
-|       |                   |       InsuranceProductTest.java
-|       |                   |       PolicyApplicationTest.java
-|       |                   |       PolicyTest.java
-|       |                   |
-|       |                   +---repository
-|       |                   |       CustomerRepositoryTest.java
-|       |                   |
-|       |                   \---service
-|       |                       |   Customer360ServiceTest.java
-|       |                       |   CustomerServiceTest.java
-|       |                       |   InsuranceProductServiceTest.java
-|       |                       |   PolicyApplicationServiceTest.java
-|       |                       |   PolicyServiceTest.java
-|       |                       |   ProductEligibilityServiceTest.java
-|       |                       |   RiskValidationServiceTest.java
-|       |                       |
-|       |                       \---risk
-|       |                               HealthRiskValidatorTest.java
-|       |                               HomeRiskValidatorTest.java
-|       |                               MotorRiskValidatorTest.java
-|       |
-|       \---resources
-|               application.yaml
+|-- .github/
+|   `-- workflows/
+|       |-- ci.yml
+|       `-- release.yml
+|-- .mvn/
+|   `-- wrapper/
+|       `-- maven-wrapper.properties
+|-- .vscode/
+|   `-- settings.json
+|-- docs/
+|   |-- actuator-and-metrics.md
+|   |-- api-requirements.md
+|   |-- application-architecture.md
+|   |-- business-requirements.md
+|   |-- correlation-id-and-request-logging.md
+|   |-- customer-360-api.md
+|   |-- customer-read-apis.md
+|   |-- database-design-decisions.md
+|   |-- database-entities.md
+|   |-- database-relationships.md
+|   |-- day-07-api-documentation.md
+|   |-- day-08-observability.md
+|   |-- day-09-automated-testing.md
+|   |-- day-10-controller-api-integration-testing.md
+|   |-- day-10-integration-testing-architecture.md
+|   |-- day-10-repository-and-service-integration-testing.md
+|   |-- day-10-test-coverage-and-verification.md
+|   |-- day-10-testcontainers-setup.md
+|   |-- day-11-cicd-fundamentals.md
+|   |-- day-11-cicd-implementation-guide.md
+|   |-- day-11-github-actions-setup.md
+|   |-- day-11-jacoco-quality-gate.md
+|   |-- day-11-maven-build-and-testing.md
+|   |-- day-12-build-artifact-management.md
+|   |-- day-12-deployment-strategy-and-environments.md
+|   |-- day-12-github-actions-cicd-architecture.md
+|   |-- day-12-maven-build-lifecycle.md
+|   |-- day-12-semantic-versioning-and-release-management.md
+|   |-- day-13-container-configuration-and-security.md
+|   |-- day-13-docker-cicd-and-deployment.md
+|   |-- day-13-docker-compose-and-networking.md
+|   |-- day-13-docker-fundamentals.md
+|   |-- day-13-dockerfile-and-image-management.md
+|   |-- day-14-application-creation-and-eligibility.md
+|   |-- day-14-new-business-overview.md
+|   |-- day-14-product-specific-risk-validation.md
+|   |-- day-14-risk-assessment-architecture.md
+|   |-- day-14-testing-and-verification.md
+|   |-- day-15-policy-period-and-versioning.md
+|   |-- day-15-policy-transaction-api-documentation.md
+|   |-- day-15-policy-transaction-overview.md
+|   |-- day-15-policy-transaction-processing-architecture.md
+|   |-- day-15-testing-and-verification.md
+|   |-- dto-design-decisions.md
+|   |-- functional-requirements.md
+|   |-- git-branching-and-release.md
+|   |-- global-exception-handling.md
+|   |-- insurance-database-erd.drawio
+|   |-- insurance-database-erd.png
+|   |-- insurance-product-read-apis.md
+|   |-- java-data-type-decisions.md
+|   |-- jpa-basics.md
+|   |-- jpa-relationship-decisions.md
+|   |-- logging-configuration.md
+|   |-- mockito-testing.md
+|   |-- observability-testing.md
+|   |-- policy-application-read-apis.md
+|   |-- policy-lifecycle.md
+|   |-- policy-read-service.md
+|   |-- spring-boot-testing.md
+|   |-- test-coverage-and-quality.md
+|   |-- unit-testing-with-junit.md
+|   `-- user-stories.md
+|-- src/
+|   |-- main/
+|   |   |-- java/com/company/insurance/
+|   |   |   |-- InsurancePolicyServiceApplication.java
+|   |   |   |-- config/
+|   |   |   |   `-- OpenApiConfig.java
+|   |   |   |-- controller/
+|   |   |   |   `-- HealthController.java
+|   |   |   |-- exception/
+|   |   |   |   |-- ApiErrorResponse.java
+|   |   |   |   `-- GlobalExceptionHandler.java
+|   |   |   |-- filter/
+|   |   |   |   `-- RequestLoggingFilter.java
+|   |   |   `-- policy/
+|   |   |       |-- controller/
+|   |   |       |   |-- CustomerController.java
+|   |   |       |   |-- InsuranceProductController.java
+|   |   |       |   |-- PolicyApplicationController.java
+|   |   |       |   `-- PolicyController.java
+|   |   |       |-- dto/
+|   |   |       |   |-- CancellationRequest.java
+|   |   |       |   |-- Customer360Response.java
+|   |   |       |   |-- CustomerRequest.java
+|   |   |       |   |-- CustomerResponse.java
+|   |   |       |   |-- HealthRiskRequest.java
+|   |   |       |   |-- HomeRiskRequest.java
+|   |   |       |   |-- InsuranceProductResponse.java
+|   |   |       |   |-- MotorRiskRequest.java
+|   |   |       |   |-- MtaRequest.java
+|   |   |       |   |-- OosRequest.java
+|   |   |       |   |-- PolicyApplicationRequest.java
+|   |   |       |   |-- PolicyApplicationResponse.java
+|   |   |       |   |-- PolicyResponse.java
+|   |   |       |   |-- PolicyTransactionResponse.java
+|   |   |       |   |-- ReinstatementRequest.java
+|   |   |       |   |-- RenewalRequest.java
+|   |   |       |   `-- RiskAssessmentResponse.java
+|   |   |       |-- entity/
+|   |   |       |   |-- ApplicationStatusHistory.java
+|   |   |       |   |-- Customer.java
+|   |   |       |   |-- HealthRiskDetails.java
+|   |   |       |   |-- HealthRiskMember.java
+|   |   |       |   |-- HomeRiskDetails.java
+|   |   |       |   |-- InsuranceProduct.java
+|   |   |       |   |-- MotorRiskDetails.java
+|   |   |       |   |-- Policy.java
+|   |   |       |   |-- PolicyApplication.java
+|   |   |       |   |-- PolicyPeriod.java
+|   |   |       |   |-- PolicyTransaction.java
+|   |   |       |   |-- PolicyVersion.java
+|   |   |       |   `-- RiskAssessment.java
+|   |   |       |-- exception/
+|   |   |       |   |-- CustomerNotFoundException.java
+|   |   |       |   |-- InactiveInsuranceProductException.java
+|   |   |       |   |-- InsuranceProductNotFoundException.java
+|   |   |       |   |-- PolicyApplicationNotFoundException.java
+|   |   |       |   `-- ProductEligibilityException.java
+|   |   |       |-- repository/
+|   |   |       |   |-- ApplicationStatusHistoryRepository.java
+|   |   |       |   |-- CustomerRepository.java
+|   |   |       |   |-- HealthRiskDetailsRepository.java
+|   |   |       |   |-- HealthRiskMemberRepository.java
+|   |   |       |   |-- HomeRiskDetailsRepository.java
+|   |   |       |   |-- InsuranceProductRepository.java
+|   |   |       |   |-- MotorRiskDetailsRepository.java
+|   |   |       |   |-- PolicyApplicationRepository.java
+|   |   |       |   |-- PolicyPeriodRepository.java
+|   |   |       |   |-- PolicyRepository.java
+|   |   |       |   |-- PolicyTransactionRepository.java
+|   |   |       |   |-- PolicyVersionRepository.java
+|   |   |       |   `-- RiskAssessmentRepository.java
+|   |   |       |-- service/
+|   |   |       |   |-- Customer360Service.java
+|   |   |       |   |-- CustomerService.java
+|   |   |       |   |-- InsuranceProductService.java
+|   |   |       |   |-- PolicyApplicationService.java
+|   |   |       |   |-- PolicyService.java
+|   |   |       |   |-- PolicyTransactionService.java
+|   |   |       |   |-- ProductEligibilityService.java
+|   |   |       |   `-- RiskValidationService.java
+|   |   |       `-- risk/
+|   |   |           |-- HealthRiskValidator.java
+|   |   |           |-- HomeRiskValidator.java
+|   |   |           |-- MotorRiskValidator.java
+|   |   |           |-- RiskValidationResult.java
+|   |   |           `-- RiskValidator.java
+|   |   `-- resources/
+|   |       |-- application-docker.yaml
+|   |       |-- application-local.yaml
+|   |       |-- application.yaml
+|   |       |-- logback-spring.xml
+|   |       `-- db/
+|   |           |-- day14-risk-assessment-schema.sql
+|   |           |-- day15-policy-transactions-schema.sql
+|   |           |-- sample-data.sql
+|   |           `-- schema.sql
+|   `-- test/
+|       |-- java/com/company/insurance/
+|       |   |-- InsurancePolicyServiceApplicationTests.java
+|       |   |-- config/
+|       |   |   |-- MetricsTestConfiguration.java
+|       |   |   `-- TestcontainersConfiguration.java
+|       |   |-- controller/
+|       |   |   `-- HealthControllerTest.java
+|       |   |-- exception/
+|       |   |   `-- GlobalExceptionHandlerTest.java
+|       |   |-- filter/
+|       |   |   `-- RequestLoggingFilterTest.java
+|       |   |-- integration/
+|       |   |   |-- CustomerControllerIntegrationTest.java
+|       |   |   |-- CustomerRepositoryIntegrationTest.java
+|       |   |   |-- CustomerServiceIntegrationTest.java
+|       |   |   |-- PolicyApplicationIntegrationTest.java
+|       |   |   |-- PolicyTransactionIntegrationTest.java
+|       |   |   |-- PostgresContainerConnectionTest.java
+|       |   |   `-- RiskValidationIntegrationTest.java
+|       |   `-- policy/
+|       |       |-- controller/
+|       |       |   |-- CustomerControllerTest.java
+|       |       |   |-- InsuranceProductControllerTest.java
+|       |       |   |-- PolicyApplicationControllerTest.java
+|       |       |   `-- PolicyControllerTest.java
+|       |       |-- dto/
+|       |       |   |-- Customer360ResponseTest.java
+|       |       |   |-- CustomerRequestTest.java
+|       |       |   |-- InsuranceProductResponseTest.java
+|       |       |   |-- PolicyApplicationResponseTest.java
+|       |       |   `-- PolicyResponseTest.java
+|       |       |-- entity/
+|       |       |   |-- ApplicationStatusHistoryTest.java
+|       |       |   |-- InsuranceProductTest.java
+|       |       |   |-- PolicyApplicationTest.java
+|       |       |   `-- PolicyTest.java
+|       |       |-- repository/
+|       |       |   `-- CustomerRepositoryTest.java
+|       |       |-- service/
+|       |       |   |-- Customer360ServiceTest.java
+|       |       |   |-- CustomerServiceTest.java
+|       |       |   |-- InsuranceProductServiceTest.java
+|       |       |   |-- PolicyApplicationServiceTest.java
+|       |       |   |-- PolicyServiceTest.java
+|       |       |   |-- PolicyTransactionServiceTest.java
+|       |       |   |-- ProductEligibilityServiceTest.java
+|       |       |   `-- RiskValidationServiceTest.java
+|       |       `-- risk/
+|       |           |-- HealthRiskValidatorTest.java
+|       |           |-- HomeRiskValidatorTest.java
+|       |           `-- MotorRiskValidatorTest.java
+|       `-- resources/
+|           `-- application.yaml
+|-- .dockerignore
+|-- .gitattributes
+|-- .gitignore
+|-- compose.yaml
+|-- Dockerfile
+|-- mvnw
+|-- mvnw.cmd
+|-- pom.xml
+|-- project-structure.txt
+`-- README.md
+
 
 Notes
 -----
 
-1. The structure represents application source code, tests, configuration,
-   documentation, and build/deployment configuration.
-2. The target directory is generated by Maven and is intentionally excluded.
-3. Runtime logs and local secrets are intentionally excluded.
-4. Actual files and folders may evolve as the 30-day implementation progresses.
+- This is a source-oriented repository structure, not a complete filesystem dump.
+- Generated build output (`target/`), runtime logs (`logs/`), local environment
+  files (`.env`) and secret files (`secrets/`) are intentionally excluded.
+- Keep this file updated when source packages, tests, documentation or
+  deployment/build configuration change.
