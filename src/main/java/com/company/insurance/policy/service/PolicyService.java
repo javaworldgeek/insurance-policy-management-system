@@ -1,8 +1,9 @@
-
 package com.company.insurance.policy.service;
 
 import com.company.insurance.policy.dto.PolicyResponse;
 import com.company.insurance.policy.entity.Policy;
+import com.company.insurance.policy.entity.PolicyPeriod;
+import com.company.insurance.policy.repository.PolicyPeriodRepository;
 import com.company.insurance.policy.repository.PolicyRepository;
 
 import org.springframework.stereotype.Service;
@@ -16,13 +17,15 @@ import java.util.UUID;
 public class PolicyService {
 
     private final PolicyRepository policyRepository;
+    private final PolicyPeriodRepository policyPeriodRepository;
 
-    // Constructor injection
-    public PolicyService(PolicyRepository policyRepository) {
+    public PolicyService(
+            PolicyRepository policyRepository,
+            PolicyPeriodRepository policyPeriodRepository) {
         this.policyRepository = policyRepository;
+        this.policyPeriodRepository = policyPeriodRepository;
     }
 
-    // Get all policies belonging to a customer
     public List<PolicyResponse> getPoliciesByCustomer(UUID customerId) {
 
         return policyRepository.findByCustomer_Id(customerId)
@@ -31,8 +34,9 @@ public class PolicyService {
                 .toList();
     }
 
-    // Convert Policy Entity to PolicyResponse DTO
     private PolicyResponse mapToResponse(Policy policy) {
+
+        PolicyPeriod period = getCurrentPolicyPeriod(policy.getId());
 
         return new PolicyResponse(
                 policy.getId(),
@@ -40,12 +44,25 @@ public class PolicyService {
                 policy.getCustomer().getId(),
                 policy.getInsuranceProduct().getId(),
                 policy.getInsuranceProduct().getProductName(),
-                policy.getStartDate(),
-                policy.getEndDate(),
-                policy.getPremium(),
-                policy.getStatus(),
+                period.getStartDate(),
+                period.getEndDate(),
+                period.getPremium(),
+                period.getStatus(),
                 policy.getCreatedAt(),
                 policy.getUpdatedAt()
         );
+    }
+
+    private PolicyPeriod getCurrentPolicyPeriod(UUID policyId) {
+
+        return policyPeriodRepository
+                .findByPolicyIdAndStatus(policyId, "ACTIVE")
+                .or(() -> policyPeriodRepository
+                        .findByPolicyIdOrderByTermNumberDesc(policyId)
+                        .stream()
+                        .findFirst())
+                .orElseThrow(() -> new IllegalStateException(
+                        "No policy period found for policy ID: " + policyId
+                ));
     }
 }

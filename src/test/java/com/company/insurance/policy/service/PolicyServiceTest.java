@@ -1,10 +1,11 @@
-
 package com.company.insurance.policy.service;
 
 import com.company.insurance.policy.dto.PolicyResponse;
 import com.company.insurance.policy.entity.Customer;
 import com.company.insurance.policy.entity.InsuranceProduct;
 import com.company.insurance.policy.entity.Policy;
+import com.company.insurance.policy.entity.PolicyPeriod;
+import com.company.insurance.policy.repository.PolicyPeriodRepository;
 import com.company.insurance.policy.repository.PolicyRepository;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,6 +32,9 @@ class PolicyServiceTest {
     @Mock
     private PolicyRepository policyRepository;
 
+    @Mock
+    private PolicyPeriodRepository policyPeriodRepository;
+
     @InjectMocks
     private PolicyService policyService;
 
@@ -40,6 +45,7 @@ class PolicyServiceTest {
     private Customer customer;
     private InsuranceProduct insuranceProduct;
     private Policy policy;
+    private PolicyPeriod policyPeriod;
 
     @BeforeEach
     void setUp() {
@@ -65,7 +71,11 @@ class PolicyServiceTest {
 
         policy = buildPolicy(
                 policyId,
-                "POL-2026-001",
+                "POL-2026-001"
+        );
+
+        policyPeriod = buildPolicyPeriod(
+                policyId,
                 new BigDecimal("15000.00"),
                 "ACTIVE",
                 LocalDate.of(2026, 12, 1),
@@ -73,15 +83,9 @@ class PolicyServiceTest {
         );
     }
 
-    // Helper method to create policy entities
-
     private Policy buildPolicy(
             UUID id,
-            String policyNumber,
-            BigDecimal premium,
-            String status,
-            LocalDate startDate,
-            LocalDate endDate) {
+            String policyNumber) {
 
         Policy policy = new Policy();
 
@@ -89,10 +93,6 @@ class PolicyServiceTest {
         policy.setPolicyNumber(policyNumber);
         policy.setCustomer(customer);
         policy.setInsuranceProduct(insuranceProduct);
-        policy.setStartDate(startDate);
-        policy.setEndDate(endDate);
-        policy.setPremium(premium);
-        policy.setStatus(status);
 
         policy.setCreatedAt(
                 LocalDateTime.of(2026, 12, 1, 10, 30)
@@ -105,6 +105,29 @@ class PolicyServiceTest {
         return policy;
     }
 
+    private PolicyPeriod buildPolicyPeriod(
+            UUID policyId,
+            BigDecimal premium,
+            String status,
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        PolicyPeriod period = new PolicyPeriod();
+
+        period.setId(UUID.randomUUID());
+        period.setPolicy(policy);
+        period.setTermNumber(1);
+        period.setPremium(premium);
+        period.setStatus(status);
+        period.setStartDate(startDate);
+        period.setEndDate(endDate);
+        period.setIssuedAt(
+                LocalDateTime.of(2026, 12, 1, 10, 0)
+        );
+
+        return period;
+    }
+
     // 1. Retrieve one policy for a customer
 
     @Test
@@ -112,6 +135,10 @@ class PolicyServiceTest {
 
         when(policyRepository.findByCustomer_Id(customerId))
                 .thenReturn(List.of(policy));
+
+        when(policyPeriodRepository.findByPolicyIdAndStatus(
+                policyId, "ACTIVE"))
+                .thenReturn(Optional.of(policyPeriod));
 
         List<PolicyResponse> responses =
                 policyService.getPoliciesByCustomer(customerId);
@@ -156,6 +183,9 @@ class PolicyServiceTest {
 
         verify(policyRepository)
                 .findByCustomer_Id(customerId);
+
+        verify(policyPeriodRepository)
+                .findByPolicyIdAndStatus(policyId, "ACTIVE");
     }
 
     // 2. Retrieve multiple policies for a customer
@@ -163,17 +193,31 @@ class PolicyServiceTest {
     @Test
     void shouldReturnMultiplePoliciesForCustomer() {
 
+        UUID secondPolicyId = UUID.randomUUID();
+
         Policy secondPolicy = buildPolicy(
-                UUID.randomUUID(),
-                "POL-2026-002",
+                secondPolicyId,
+                "POL-2026-002"
+        );
+
+        PolicyPeriod secondPeriod = buildPolicyPeriod(
+                secondPolicyId,
                 new BigDecimal("25000.00"),
-                "PENDING",
+                "ACTIVE",
                 LocalDate.of(2027, 1, 1),
                 LocalDate.of(2027, 12, 31)
         );
 
         when(policyRepository.findByCustomer_Id(customerId))
                 .thenReturn(List.of(policy, secondPolicy));
+
+        when(policyPeriodRepository.findByPolicyIdAndStatus(
+                policyId, "ACTIVE"))
+                .thenReturn(Optional.of(policyPeriod));
+
+        when(policyPeriodRepository.findByPolicyIdAndStatus(
+                secondPolicyId, "ACTIVE"))
+                .thenReturn(Optional.of(secondPeriod));
 
         List<PolicyResponse> responses =
                 policyService.getPoliciesByCustomer(customerId);
@@ -197,12 +241,15 @@ class PolicyServiceTest {
         );
 
         assertEquals(
-                "PENDING",
+                "ACTIVE",
                 responses.get(1).getStatus()
         );
 
         verify(policyRepository, times(1))
                 .findByCustomer_Id(customerId);
+
+        verify(policyPeriodRepository, times(2))
+                .findByPolicyIdAndStatus(any(UUID.class), eq("ACTIVE"));
     }
 
     // 3. Customer has no policies
@@ -221,6 +268,8 @@ class PolicyServiceTest {
 
         verify(policyRepository)
                 .findByCustomer_Id(customerId);
+
+        verifyNoInteractions(policyPeriodRepository);
     }
 
     // 4. Verify repository receives the correct customer ID
@@ -239,5 +288,6 @@ class PolicyServiceTest {
                 .findByCustomer_Id(requestedCustomerId);
 
         verifyNoMoreInteractions(policyRepository);
+        verifyNoInteractions(policyPeriodRepository);
     }
 }
