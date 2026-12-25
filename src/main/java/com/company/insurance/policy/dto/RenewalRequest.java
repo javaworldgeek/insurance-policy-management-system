@@ -1,5 +1,6 @@
 package com.company.insurance.policy.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -12,9 +13,19 @@ import java.time.LocalDate;
 public class RenewalRequest {
 
     @NotNull(message = "Effective date is required")
+    @Schema(
+            description = "Date on which the renewed policy period begins",
+            example = "2028-01-01",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private LocalDate effectiveDate;
 
     @NotNull(message = "New policy end date is required")
+    @Schema(
+            description = "End date of the renewed policy period",
+            example = "2028-12-31",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private LocalDate newEndDate;
 
     @NotNull(message = "Renewal premium is required")
@@ -23,6 +34,12 @@ public class RenewalRequest {
             message = "Renewal premium must be greater than zero"
     )
     @Digits(integer = 10, fraction = 2)
+    @Schema(
+            description = "Annual premium applicable to the renewed policy",
+            example = "15000.00",
+            minimum = "0.01",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private BigDecimal revisedPremium;
 
     @NotNull(message = "Renewal coverage amount is required")
@@ -31,9 +48,20 @@ public class RenewalRequest {
             message = "Renewal coverage amount must be greater than zero"
     )
     @Digits(integer = 12, fraction = 2)
+    @Schema(
+            description = "Coverage amount applicable to the renewed policy",
+            example = "1300000.00",
+            minimum = "0.01",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private BigDecimal revisedCoverageAmount;
 
     @NotBlank(message = "Renewal reason is required")
+    @Schema(
+            description = "Business reason for renewing the policy",
+            example = "Annual policy renewal",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private String reason;
 
     public RenewalRequest() {
@@ -54,6 +82,7 @@ public class RenewalRequest {
     }
 
     @AssertTrue(message = "Renewal end date must be after effective date")
+    @Schema(hidden = true)
     public boolean isValidCoveragePeriod() {
         return effectiveDate == null
                 || newEndDate == null

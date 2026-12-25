@@ -43,7 +43,8 @@ public class PolicyApplicationController {
     @PostMapping
     @Operation(
         summary = "Create a new policy application",
-        description = "Creates a New Business application after validating the customer and insurance product."
+        description = "Creates a New Business application after validating the customer and insurance product.",
+        operationId = "createPolicyApplication"
     )
     @ApiResponses(value = {
         @ApiResponse(
@@ -74,7 +75,15 @@ public class PolicyApplicationController {
         ),
         @ApiResponse(
             responseCode = "422",
-            description = "Insurance product is inactive",
+            description = "Insurance product is inactive or product eligibility validation failed",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiErrorResponse.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Unexpected server error",
             content = @Content(
                 mediaType = "application/json",
                 schema = @Schema(implementation = ApiErrorResponse.class)
@@ -96,7 +105,8 @@ public class PolicyApplicationController {
     @GetMapping
     @Operation(
         summary = "Get all policy applications",
-        description = "Retrieves all policy applications registered in the system."
+        description = "Retrieves all policy applications registered in the system.",
+        operationId = "getAllPolicyApplications"
     )
     @ApiResponses(value = {
         @ApiResponse(
@@ -109,6 +119,14 @@ public class PolicyApplicationController {
                         implementation = PolicyApplicationResponse.class
                     )
                 )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Unexpected server error",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiErrorResponse.class)
             )
         )
     })
@@ -124,7 +142,8 @@ public class PolicyApplicationController {
     @GetMapping("/{id}")
     @Operation(
         summary = "Get policy application by ID",
-        description = "Retrieves a policy application using its unique identifier."
+        description = "Retrieves a policy application using its unique identifier.",
+        operationId = "getPolicyApplicationById"
     )
     @ApiResponses(value = {
         @ApiResponse(
@@ -146,6 +165,14 @@ public class PolicyApplicationController {
                     implementation = ApiErrorResponse.class
                 )
             )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Unexpected server error",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiErrorResponse.class)
+            )
         )
     })
     public ResponseEntity<PolicyApplicationResponse>
@@ -166,7 +193,8 @@ public class PolicyApplicationController {
     @GetMapping("/customer/{customerId}")
     @Operation(
         summary = "Get applications by customer",
-        description = "Retrieves all policy applications associated with a customer."
+        description = "Retrieves all policy applications associated with a customer.",
+        operationId = "getPolicyApplicationsByCustomer"
     )
     @ApiResponses(value = {
         @ApiResponse(
@@ -179,6 +207,14 @@ public class PolicyApplicationController {
                         implementation = PolicyApplicationResponse.class
                     )
                 )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Unexpected server error",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiErrorResponse.class)
             )
         )
     })
@@ -200,7 +236,8 @@ public class PolicyApplicationController {
     @GetMapping("/status/{status}")
     @Operation(
         summary = "Get applications by status",
-        description = "Retrieves policy applications matching the specified status."
+        description = "Retrieves policy applications matching the specified status.",
+        operationId = "getPolicyApplicationsByStatus"
     )
     @ApiResponses(value = {
         @ApiResponse(
@@ -213,6 +250,14 @@ public class PolicyApplicationController {
                         implementation = PolicyApplicationResponse.class
                     )
                 )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Unexpected server error",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = ApiErrorResponse.class)
             )
         )
     })

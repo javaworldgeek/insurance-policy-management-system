@@ -1,4 +1,3 @@
-
 package com.company.insurance.policy.controller;
 
 import com.company.insurance.exception.ApiErrorResponse;
@@ -40,7 +39,8 @@ public class InsuranceProductController {
     @GetMapping
     @Operation(
         summary = "Get all insurance products",
-        description = "Retrieves all insurance products registered in the system."
+        description = "Retrieves all insurance products registered in the system.",
+        operationId = "getAllInsuranceProducts"
     )
     @ApiResponses(value = {
         @ApiResponse(
@@ -52,6 +52,16 @@ public class InsuranceProductController {
                     schema = @Schema(
                         implementation = InsuranceProductResponse.class
                     )
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Unexpected server error",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(
+                    implementation = ApiErrorResponse.class
                 )
             )
         )
@@ -67,7 +77,8 @@ public class InsuranceProductController {
     @GetMapping("/{id}")
     @Operation(
         summary = "Get insurance product by ID",
-        description = "Retrieves insurance product details using its unique identifier."
+        description = "Retrieves insurance product details using its unique identifier.",
+        operationId = "getInsuranceProductById"
     )
     @ApiResponses(value = {
         @ApiResponse(
@@ -83,6 +94,16 @@ public class InsuranceProductController {
         @ApiResponse(
             responseCode = "404",
             description = "Insurance product not found",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(
+                    implementation = ApiErrorResponse.class
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Unexpected server error",
             content = @Content(
                 mediaType = "application/json",
                 schema = @Schema(
@@ -108,7 +129,8 @@ public class InsuranceProductController {
     @GetMapping("/active")
     @Operation(
         summary = "Get all active insurance products",
-        description = "Retrieves all insurance products currently marked as active."
+        description = "Retrieves all insurance products currently marked as active.",
+        operationId = "getAllActiveInsuranceProducts"
     )
     @ApiResponses(value = {
         @ApiResponse(
@@ -120,6 +142,16 @@ public class InsuranceProductController {
                     schema = @Schema(
                         implementation = InsuranceProductResponse.class
                     )
+                )
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Unexpected server error",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(
+                    implementation = ApiErrorResponse.class
                 )
             )
         )

@@ -1,5 +1,6 @@
 package com.company.insurance.policy.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
@@ -10,8 +11,18 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
+@Schema(
+        name = "HomeRiskRequest",
+        description = "Property details supplied for a home insurance risk assessment."
+)
 public class HomeRiskRequest {
 
+    @Schema(
+            description = "Type of insured property.",
+            example = "APARTMENT",
+            allowableValues = {"APARTMENT", "INDEPENDENT_HOUSE"},
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     @NotBlank(message = "Property type is required")
     @Pattern(
             regexp = "APARTMENT|INDEPENDENT_HOUSE",
@@ -19,6 +30,12 @@ public class HomeRiskRequest {
     )
     private String propertyType;
 
+    @Schema(
+            description = "Intended usage of the property.",
+            example = "RESIDENTIAL",
+            allowableValues = {"RESIDENTIAL", "COMMERCIAL"},
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     @NotBlank(message = "Property usage is required")
     @Pattern(
             regexp = "RESIDENTIAL|COMMERCIAL",
@@ -26,10 +43,22 @@ public class HomeRiskRequest {
     )
     private String propertyUsage;
 
+    @Schema(
+            description = "Year in which the property was constructed.",
+            example = "2018",
+            minimum = "1801",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     @NotNull(message = "Construction year is required")
     @Min(value = 1801, message = "Construction year must be valid")
     private Integer constructionYear;
 
+    @Schema(
+            description = "Declared value of the property. Must be greater than zero, with up to 12 integer digits and 2 decimal places.",
+            example = "7500000.00",
+            minimum = "0.01",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     @NotNull(message = "Property value is required")
     @DecimalMin(value = "0.01", message = "Property value must be greater than zero")
     @Digits(
@@ -39,10 +68,22 @@ public class HomeRiskRequest {
     )
     private BigDecimal propertyValue;
 
+    @Schema(
+            description = "Location or address of the insured property.",
+            example = "Coimbatore, Tamil Nadu",
+            maxLength = 255,
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     @NotBlank(message = "Property location is required")
     @Size(max = 255, message = "Property location cannot exceed 255 characters")
     private String propertyLocation;
 
+    @Schema(
+            description = "Number of previous claims associated with the property. Must be zero or greater.",
+            example = "0",
+            minimum = "0",
+            requiredMode = Schema.RequiredMode.REQUIRED
+    )
     @NotNull(message = "Previous claims count is required")
     @Min(value = 0, message = "Previous claims count cannot be negative")
     private Integer previousClaimsCount;
