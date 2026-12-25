@@ -1,5 +1,6 @@
 package com.company.insurance.policy.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
@@ -8,26 +9,53 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
+@Schema(
+    description = "Request payload for submitting a new insurance policy application."
+)
 public class PolicyApplicationRequest {
 
     @NotNull(message = "Customer ID is required")
+    @Schema(
+        description = "Unique identifier of the customer submitting the insurance application.",
+        example = "550e8400-e29b-41d4-a716-446655440000",
+        requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private UUID customerId;
 
     @NotNull(message = "Product ID is required")
+    @Schema(
+        description = "Unique identifier of the insurance product selected for the application.",
+        example = "660e8400-e29b-41d4-a716-446655440001",
+        requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private UUID productId;
 
     @NotNull(message = "Requested start date is required")
+    @Schema(
+        description = "Requested effective start date of the insurance policy.",
+        example = "2027-01-01",
+        type = "string",
+        format = "date",
+        requiredMode = Schema.RequiredMode.REQUIRED
+    )
     private LocalDate requestedStartDate;
 
     @NotNull(message = "Requested coverage amount is required")
     @DecimalMin(
-            value = "0.01",
-            message = "Requested coverage amount must be greater than zero"
+        value = "0.01",
+        message = "Requested coverage amount must be greater than zero"
     )
     @Digits(
-            integer = 12,
-            fraction = 2,
-            message = "Coverage amount must have at most 12 integer digits and 2 decimal places"
+        integer = 12,
+        fraction = 2,
+        message = "Coverage amount must have at most 12 integer digits and 2 decimal places"
+    )
+    @Schema(
+        description = "Total insurance coverage amount requested by the customer. Must be greater than zero, with up to 12 integer digits and 2 decimal places.",
+        example = "5000000.00",
+        minimum = "0.01",
+        maximum = "999999999999.99",
+        requiredMode = Schema.RequiredMode.REQUIRED
     )
     private BigDecimal requestedCoverageAmount;
 

@@ -1,28 +1,34 @@
-
 package com.company.insurance.policy.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Schema(description = "Insurance product information exposed by product management APIs.")
 public class InsuranceProductResponse {
 
+    @Schema(description = "Unique insurance product identifier.", example = "550e8400-e29b-41d4-a716-446655440000")
     private UUID id;
 
+    @Schema(description = "Unique business code assigned to the insurance product.", example = "MOTOR-COMP")
     private String productCode;
 
+    @Schema(description = "Display name of the insurance product.", example = "Comprehensive Motor Insurance")
     private String productName;
 
+    @Schema(description = "Indicates whether the product is currently active and available for new applications.", example = "true")
     private Boolean active;
 
+    @Schema(description = "Timestamp when the product record was created.", example = "2027-01-01T10:30:00")
     private LocalDateTime createdAt;
 
+    @Schema(description = "Timestamp when the product record was last updated.", example = "2027-01-01T10:30:00")
     private LocalDateTime updatedAt;
 
-    // Default constructor
     public InsuranceProductResponse() {
     }
 
-    // Parameterized constructor
     public InsuranceProductResponse(
             UUID id,
             String productCode,
@@ -39,53 +45,21 @@ public class InsuranceProductResponse {
         this.updatedAt = updatedAt;
     }
 
-    // Getters and Setters
+    public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
 
-    public UUID getId() {
-        return id;
-    }
+    public String getProductCode() { return productCode; }
+    public void setProductCode(String productCode) { this.productCode = productCode; }
 
-    public void setId(UUID id) {
-        this.id = id;
-    }
+    public String getProductName() { return productName; }
+    public void setProductName(String productName) { this.productName = productName; }
 
-    public String getProductCode() {
-        return productCode;
-    }
+    public Boolean getActive() { return active; }
+    public void setActive(Boolean active) { this.active = active; }
 
-    public void setProductCode(String productCode) {
-        this.productCode = productCode;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public String getProductName() {
-        return productName;
-    }
-
-    public void setProductName(String productName) {
-        this.productName = productName;
-    }
-
-    public Boolean getActive() {
-        return active;
-    }
-
-    public void setActive(Boolean active) {
-        this.active = active;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }
