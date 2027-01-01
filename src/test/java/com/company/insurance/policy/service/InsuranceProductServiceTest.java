@@ -1,4 +1,3 @@
-
 package com.company.insurance.policy.service;
 
 import com.company.insurance.policy.dto.InsuranceProductResponse;
@@ -14,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +44,9 @@ class InsuranceProductServiceTest {
         insuranceProduct.setId(productId);
         insuranceProduct.setProductCode("HLT001");
         insuranceProduct.setProductName("Health Insurance");
+        insuranceProduct.setPremiumRate(
+                new BigDecimal("0.015000")
+        );
         insuranceProduct.setActive(true);
 
         insuranceProduct.setCreatedAt(
@@ -74,6 +77,12 @@ class InsuranceProductServiceTest {
         assertEquals(productId, response.getId());
         assertEquals("HLT001", response.getProductCode());
         assertEquals("Health Insurance", response.getProductName());
+
+        assertEquals(
+                new BigDecimal("0.015000"),
+                response.getPremiumRate()
+        );
+
         assertTrue(response.getActive());
 
         assertEquals(
@@ -122,6 +131,12 @@ class InsuranceProductServiceTest {
         assertEquals(productId, response.getId());
         assertEquals("HLT001", response.getProductCode());
         assertEquals("Health Insurance", response.getProductName());
+
+        assertEquals(
+                new BigDecimal("0.015000"),
+                response.getPremiumRate()
+        );
+
         assertTrue(response.getActive());
 
         assertEquals(
@@ -177,6 +192,12 @@ class InsuranceProductServiceTest {
         assertEquals(productId, response.getId());
         assertEquals("HLT001", response.getProductCode());
         assertEquals("Health Insurance", response.getProductName());
+
+        assertEquals(
+                new BigDecimal("0.015000"),
+                response.getPremiumRate()
+        );
+
         assertTrue(response.getActive());
 
         assertNotNull(response.getCreatedAt());

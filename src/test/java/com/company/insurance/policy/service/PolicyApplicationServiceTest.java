@@ -110,6 +110,9 @@ class PolicyApplicationServiceTest {
         policyApplication.setRequestedStartDate(
                 LocalDate.of(2027, 1, 1)
         );
+        policyApplication.setRequestedEndDate(
+                LocalDate.of(2027, 12, 31)
+        );
         policyApplication.setCreatedAt(createdAt);
         policyApplication.setUpdatedAt(updatedAt);
     }
@@ -305,12 +308,17 @@ class PolicyApplicationServiceTest {
     @Test
     void shouldCreateApplicationWhenCustomerAndProductAreValid() {
 
+        LocalDate startDate = LocalDate.of(2027, 1, 1);
+        LocalDate endDate = LocalDate.of(2027, 12, 31);
+        BigDecimal coverageAmount = new BigDecimal("5000000.00");
+
         PolicyApplicationRequest request =
                 new PolicyApplicationRequest(
                         customerId,
                         productId,
-                        LocalDate.of(2027, 1, 1),
-                        new BigDecimal("5000000.00")
+                        startDate,
+                        endDate,
+                        coverageAmount
                 );
 
         when(customerRepository.findById(customerId))
@@ -362,13 +370,18 @@ class PolicyApplicationServiceTest {
         assertEquals("SUBMITTED", savedApplication.getStatus());
 
         assertEquals(
-                new BigDecimal("5000000.00"),
+                coverageAmount,
                 savedApplication.getRequestedCoverageAmount()
         );
 
         assertEquals(
-                LocalDate.of(2027, 1, 1),
+                startDate,
                 savedApplication.getRequestedStartDate()
+        );
+
+        assertEquals(
+                endDate,
+                savedApplication.getRequestedEndDate()
         );
 
         assertEquals(1, savedApplication.getStatusHistory().size());
@@ -386,8 +399,9 @@ class PolicyApplicationServiceTest {
 
         verify(productEligibilityService).validateEligibility(
                 insuranceProduct,
-                LocalDate.of(2027, 1, 1),
-                new BigDecimal("5000000.00")
+                startDate,
+                endDate,
+                coverageAmount
         );
 
         verify(policyApplicationRepository)
@@ -404,6 +418,7 @@ class PolicyApplicationServiceTest {
                         customerId,
                         productId,
                         LocalDate.of(2027, 1, 1),
+                        LocalDate.of(2027, 12, 31),
                         new BigDecimal("5000000.00")
                 );
 
@@ -435,6 +450,7 @@ class PolicyApplicationServiceTest {
                         customerId,
                         productId,
                         LocalDate.of(2027, 1, 1),
+                        LocalDate.of(2027, 12, 31),
                         new BigDecimal("5000000.00")
                 );
 
@@ -471,6 +487,7 @@ class PolicyApplicationServiceTest {
                         customerId,
                         productId,
                         LocalDate.of(2027, 1, 1),
+                        LocalDate.of(2027, 12, 31),
                         new BigDecimal("5000000.00")
                 );
 

@@ -13,3 +13,4 @@ spring:
         - classpath:db/schema.sql
         - classpath:db/day14-risk-assessment-schema.sql
         - classpath:db/day15-policy-transactions-schema.sql
+        - classpath:db/day16-payment-schema.sql

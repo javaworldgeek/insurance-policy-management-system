@@ -3,6 +3,7 @@ package com.company.insurance.policy.dto;
 
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -15,6 +16,7 @@ class InsuranceProductResponseTest {
     void shouldCreateInsuranceProductResponseUsingParameterizedConstructor() {
 
         UUID id = UUID.randomUUID();
+        BigDecimal premiumRate = new BigDecimal("0.012500");
         LocalDateTime createdAt = LocalDateTime.now();
         LocalDateTime updatedAt = createdAt.plusMinutes(5);
 
@@ -23,6 +25,7 @@ class InsuranceProductResponseTest {
                         id,
                         "AUTO-001",
                         "Comprehensive Motor Insurance",
+                        premiumRate,
                         true,
                         createdAt,
                         updatedAt
@@ -34,6 +37,7 @@ class InsuranceProductResponseTest {
                 "Comprehensive Motor Insurance",
                 response.getProductName()
         );
+        assertEquals(premiumRate, response.getPremiumRate());
         assertTrue(response.getActive());
         assertEquals(createdAt, response.getCreatedAt());
         assertEquals(updatedAt, response.getUpdatedAt());

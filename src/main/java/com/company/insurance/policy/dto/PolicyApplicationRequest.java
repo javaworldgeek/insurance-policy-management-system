@@ -40,6 +40,16 @@ public class PolicyApplicationRequest {
     )
     private LocalDate requestedStartDate;
 
+    @NotNull(message = "Requested end date is required")
+    @Schema(
+        description = "Requested effective end date of the insurance policy.",
+        example = "2027-12-31",
+        type = "string",
+        format = "date",
+        requiredMode = Schema.RequiredMode.REQUIRED
+    )
+    private LocalDate requestedEndDate;
+
     @NotNull(message = "Requested coverage amount is required")
     @DecimalMin(
         value = "0.01",
@@ -66,11 +76,13 @@ public class PolicyApplicationRequest {
             UUID customerId,
             UUID productId,
             LocalDate requestedStartDate,
+            LocalDate requestedEndDate,
             BigDecimal requestedCoverageAmount) {
 
         this.customerId = customerId;
         this.productId = productId;
         this.requestedStartDate = requestedStartDate;
+        this.requestedEndDate = requestedEndDate;
         this.requestedCoverageAmount = requestedCoverageAmount;
     }
 
@@ -96,6 +108,14 @@ public class PolicyApplicationRequest {
 
     public void setRequestedStartDate(LocalDate requestedStartDate) {
         this.requestedStartDate = requestedStartDate;
+    }
+
+    public LocalDate getRequestedEndDate() {
+        return requestedEndDate;
+    }
+
+    public void setRequestedEndDate(LocalDate requestedEndDate) {
+        this.requestedEndDate = requestedEndDate;
     }
 
     public BigDecimal getRequestedCoverageAmount() {

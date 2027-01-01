@@ -18,10 +18,19 @@ INSERT INTO customers (
     ('10000000-0000-0000-0000-000000000003', 'Rahul', 'Menon', 'rahul.menon@example.com', '9876500003');
 
 -- 2. Insurance products
+--
+-- Illustrative development premium rates:
+-- MOTOR-COMP : 1.25%
+-- HEALTH-FAM : 1.50%
+-- HOME-PROT  : 0.50%
+--
+-- These values are examples for the project, not real insurance rates.
+
 INSERT INTO insurance_products (
     id,
     product_code,
     product_name,
+    premium_rate,
     minimum_coverage_amount,
     maximum_coverage_amount,
     effective_from,
@@ -32,6 +41,7 @@ INSERT INTO insurance_products (
         '20000000-0000-0000-0000-000000000001',
         'MOTOR-COMP',
         'Comprehensive Motor Insurance',
+        0.012500,
         100000.00,
         10000000.00,
         DATE '2026-01-01',
@@ -42,6 +52,7 @@ INSERT INTO insurance_products (
         '20000000-0000-0000-0000-000000000002',
         'HEALTH-FAM',
         'Family Health Insurance',
+        0.015000,
         100000.00,
         5000000.00,
         DATE '2026-01-01',
@@ -52,6 +63,7 @@ INSERT INTO insurance_products (
         '20000000-0000-0000-0000-000000000003',
         'HOME-PROT',
         'Home Protection Insurance',
+        0.005000,
         500000.00,
         20000000.00,
         DATE '2026-01-01',

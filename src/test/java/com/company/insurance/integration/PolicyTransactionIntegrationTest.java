@@ -19,6 +19,7 @@ import com.company.insurance.policy.repository.PolicyPeriodRepository;
 import com.company.insurance.policy.repository.PolicyRepository;
 import com.company.insurance.policy.repository.PolicyTransactionRepository;
 import com.company.insurance.policy.repository.PolicyVersionRepository;
+import com.company.insurance.policy.service.PolicySnapshotService;
 import com.company.insurance.policy.service.PolicyTransactionService;
 
 import org.junit.jupiter.api.Test;
@@ -48,7 +49,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 )
 @Import({
         TestcontainersConfiguration.class,
-        PolicyTransactionService.class
+        PolicyTransactionService.class,
+        PolicySnapshotService.class
 })
 class PolicyTransactionIntegrationTest {
 
@@ -1463,6 +1465,7 @@ class PolicyTransactionIntegrationTest {
                         .toString().substring(0, 8)
         );
         product.setProductName("MTA Integration Product");
+        product.setPremiumRate(new BigDecimal("0.012500"));
         product.setMinimumCoverageAmount(
                 new BigDecimal("100000.00")
         );

@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS insurance_products (
     product_code VARCHAR(30) NOT NULL UNIQUE,
     product_name VARCHAR(150) NOT NULL,
 
+    -- Configurable premium rate.
+    -- Stored as a decimal fraction: 0.012500 = 1.25%.
+    premium_rate NUMERIC(8, 6) NOT NULL,
+
     minimum_coverage_amount NUMERIC(14, 2) NOT NULL,
     maximum_coverage_amount NUMERIC(14, 2) NOT NULL,
 
@@ -50,6 +54,9 @@ CREATE TABLE IF NOT EXISTS insurance_products (
     CONSTRAINT chk_product_name_not_blank
         CHECK (TRIM(product_name) <> ''),
 
+    CONSTRAINT chk_product_premium_rate
+        CHECK (premium_rate > 0),
+
     CONSTRAINT chk_product_coverage_limits
         CHECK (
             minimum_coverage_amount > 0
@@ -63,8 +70,12 @@ CREATE TABLE IF NOT EXISTS insurance_products (
         )
 );
 
--- Add eligibility columns to an existing development database.
+-- ------------------------------------------------------------
+-- Add eligibility and pricing columns to an existing
+-- development database.
+--
 -- These statements are safe to execute repeatedly.
+-- ------------------------------------------------------------
 
 ALTER TABLE insurance_products
     ADD COLUMN IF NOT EXISTS minimum_coverage_amount NUMERIC(14, 2);
@@ -78,8 +89,16 @@ ALTER TABLE insurance_products
 ALTER TABLE insurance_products
     ADD COLUMN IF NOT EXISTS effective_to DATE;
 
+ALTER TABLE insurance_products
+    ADD COLUMN IF NOT EXISTS premium_rate NUMERIC(8, 6);
+
+-- ------------------------------------------------------------
 -- Backfill existing product records.
+--
 -- COALESCE preserves values that have already been configured.
+-- The rates below are illustrative development values, not
+-- actual insurance pricing.
+-- ------------------------------------------------------------
 
 UPDATE insurance_products
 SET
@@ -104,13 +123,27 @@ SET
     effective_from = COALESCE(
         effective_from,
         DATE '2026-01-01'
+    ),
+
+    premium_rate = COALESCE(
+        premium_rate,
+        CASE product_code
+            WHEN 'MOTOR-COMP' THEN 0.012500
+            WHEN 'HEALTH-FAM' THEN 0.015000
+            WHEN 'HOME-PROT' THEN 0.005000
+        END
     )
 WHERE
     minimum_coverage_amount IS NULL
     OR maximum_coverage_amount IS NULL
-    OR effective_from IS NULL;
+    OR effective_from IS NULL
+    OR premium_rate IS NULL;
 
--- Eligibility fields must be populated.
+-- ------------------------------------------------------------
+-- Eligibility and pricing fields must be populated.
+-- Unknown product codes without configured values will cause
+-- this migration to fail rather than receive invented rates.
+-- ------------------------------------------------------------
 
 ALTER TABLE insurance_products
     ALTER COLUMN minimum_coverage_amount SET NOT NULL;
@@ -120,6 +153,10 @@ ALTER TABLE insurance_products
 
 ALTER TABLE insurance_products
     ALTER COLUMN effective_from SET NOT NULL;
+
+ALTER TABLE insurance_products
+    ALTER COLUMN premium_rate SET NOT NULL;
+
 
 -- ============================================================
 -- 3. Application Number Sequence
@@ -134,6 +171,18 @@ CREATE SEQUENCE IF NOT EXISTS public.application_number_seq
     INCREMENT BY 1
     NO CYCLE;
 
+-- ============================================================
+-- 3A. Policy Number Sequence
+-- ============================================================
+
+-- Global sequence for generating unique policy numbers.
+-- Sequence values are not reset annually.
+-- Existing sequences are preserved.
+
+CREATE SEQUENCE IF NOT EXISTS public.policy_number_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO CYCLE;
 -- ============================================================
 -- 4. Policy Applications
 -- ============================================================

@@ -71,6 +71,7 @@ public class PolicyApplicationService {
         productEligibilityService.validateEligibility(
                 product,
                 request.getRequestedStartDate(),
+                request.getRequestedEndDate(),
                 request.getRequestedCoverageAmount()
         );
 
@@ -95,6 +96,7 @@ public class PolicyApplicationService {
         application.setInsuranceProduct(product);
         application.setStatus("SUBMITTED");
         application.setRequestedStartDate(request.getRequestedStartDate());
+        application.setRequestedEndDate(request.getRequestedEndDate());
         application.setRequestedCoverageAmount(
                 request.getRequestedCoverageAmount());
         application.setSubmittedAt(submittedAt);

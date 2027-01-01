@@ -2,6 +2,7 @@ package com.company.insurance.policy.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -16,6 +17,12 @@ public class InsuranceProductResponse {
 
     @Schema(description = "Display name of the insurance product.", example = "Comprehensive Motor Insurance")
     private String productName;
+
+    @Schema(
+            description = "Configured premium rate stored as a decimal fraction. For example, 0.012500 represents 1.25%.",
+            example = "0.012500"
+    )
+    private BigDecimal premiumRate;
 
     @Schema(description = "Indicates whether the product is currently active and available for new applications.", example = "true")
     private Boolean active;
@@ -33,6 +40,7 @@ public class InsuranceProductResponse {
             UUID id,
             String productCode,
             String productName,
+            BigDecimal premiumRate,
             Boolean active,
             LocalDateTime createdAt,
             LocalDateTime updatedAt) {
@@ -40,6 +48,7 @@ public class InsuranceProductResponse {
         this.id = id;
         this.productCode = productCode;
         this.productName = productName;
+        this.premiumRate = premiumRate;
         this.active = active;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -53,6 +62,9 @@ public class InsuranceProductResponse {
 
     public String getProductName() { return productName; }
     public void setProductName(String productName) { this.productName = productName; }
+
+    public BigDecimal getPremiumRate() { return premiumRate; }
+    public void setPremiumRate(BigDecimal premiumRate) { this.premiumRate = premiumRate; }
 
     public Boolean getActive() { return active; }
     public void setActive(Boolean active) { this.active = active; }

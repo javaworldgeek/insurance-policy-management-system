@@ -9,7 +9,6 @@ import com.company.insurance.policy.dto.RenewalRequest;
 import com.company.insurance.policy.entity.Policy;
 import com.company.insurance.policy.entity.PolicyPeriod;
 import com.company.insurance.policy.entity.PolicyTransaction;
-import com.company.insurance.policy.entity.PolicyVersion;
 import com.company.insurance.policy.repository.PolicyPeriodRepository;
 import com.company.insurance.policy.repository.PolicyRepository;
 import com.company.insurance.policy.repository.PolicyTransactionRepository;
@@ -19,9 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -31,17 +28,20 @@ public class PolicyTransactionService {
     private final PolicyPeriodRepository policyPeriodRepository;
     private final PolicyTransactionRepository policyTransactionRepository;
     private final PolicyVersionRepository policyVersionRepository;
+    private final PolicySnapshotService policySnapshotService;
 
     public PolicyTransactionService(
             PolicyRepository policyRepository,
             PolicyPeriodRepository policyPeriodRepository,
             PolicyTransactionRepository policyTransactionRepository,
-            PolicyVersionRepository policyVersionRepository
+            PolicyVersionRepository policyVersionRepository,
+            PolicySnapshotService policySnapshotService
     ) {
         this.policyRepository = policyRepository;
         this.policyPeriodRepository = policyPeriodRepository;
         this.policyTransactionRepository = policyTransactionRepository;
         this.policyVersionRepository = policyVersionRepository;
+        this.policySnapshotService = policySnapshotService;
     }
 
     @Transactional
@@ -87,7 +87,9 @@ public class PolicyTransactionService {
 
         // 5. Capture the BEFORE snapshot.
         int beforeVersion = getNextVersionNumber(period);
-        saveSnapshot(period, transaction, beforeVersion, "BEFORE");
+        policySnapshotService.saveSnapshot(
+                period, transaction, beforeVersion, "BEFORE"
+        );
 
         // 6. Apply the requested changes.
         if (request.getRevisedPremium() != null) {
@@ -102,7 +104,9 @@ public class PolicyTransactionService {
 
         // 7. Capture the AFTER snapshot.
         int afterVersion = getNextVersionNumber(period);
-        saveSnapshot(period, transaction, afterVersion, "AFTER");
+        policySnapshotService.saveSnapshot(
+                period, transaction, afterVersion, "AFTER"
+        );
 
         // 8. Complete the transaction.
         transaction.setStatus("COMPLETED");
@@ -178,7 +182,7 @@ public class PolicyTransactionService {
         // 7. Capture the current period BEFORE snapshot.
         int beforeVersion = getNextVersionNumber(currentPeriod);
 
-        saveSnapshot(
+        policySnapshotService.saveSnapshot(
                 currentPeriod,
                 transaction,
                 beforeVersion,
@@ -192,7 +196,7 @@ public class PolicyTransactionService {
         // 9. Capture the final state of the old period.
         int oldPeriodAfterVersion = getNextVersionNumber(currentPeriod);
 
-        saveSnapshot(
+        policySnapshotService.saveSnapshot(
                 currentPeriod,
                 transaction,
                 oldPeriodAfterVersion,
@@ -216,7 +220,7 @@ public class PolicyTransactionService {
         transaction.setResultingPeriod(newPeriod);
 
         // 12. Capture the initial snapshot of the new period.
-        saveSnapshot(
+        policySnapshotService.saveSnapshot(
                 newPeriod,
                 transaction,
                 1,
@@ -273,7 +277,9 @@ public class PolicyTransactionService {
 
         // 5. Capture the BEFORE snapshot.
         int beforeVersion = getNextVersionNumber(period);
-        saveSnapshot(period, transaction, beforeVersion, "BEFORE");
+        policySnapshotService.saveSnapshot(
+                period, transaction, beforeVersion, "BEFORE"
+        );
 
         // 6. Cancel the active policy period.
         period.setStatus("CANCELLED");
@@ -281,7 +287,9 @@ public class PolicyTransactionService {
 
         // 7. Capture the AFTER snapshot.
         int afterVersion = getNextVersionNumber(period);
-        saveSnapshot(period, transaction, afterVersion, "AFTER");
+        policySnapshotService.saveSnapshot(
+                period, transaction, afterVersion, "AFTER"
+        );
 
         // 8. Complete the cancellation transaction.
         transaction.setStatus("COMPLETED");
@@ -344,7 +352,9 @@ public class PolicyTransactionService {
 
         // 6. Capture the BEFORE snapshot.
         int beforeVersion = getNextVersionNumber(period);
-        saveSnapshot(period, transaction, beforeVersion, "BEFORE");
+        policySnapshotService.saveSnapshot(
+                period, transaction, beforeVersion, "BEFORE"
+        );
 
         // 7. Reactivate the original policy period.
         period.setStatus("ACTIVE");
@@ -352,7 +362,9 @@ public class PolicyTransactionService {
 
         // 8. Capture the AFTER snapshot.
         int afterVersion = getNextVersionNumber(period);
-        saveSnapshot(period, transaction, afterVersion, "AFTER");
+        policySnapshotService.saveSnapshot(
+                period, transaction, afterVersion, "AFTER"
+        );
 
         // 9. Complete the reinstatement transaction.
         transaction.setStatus("COMPLETED");
@@ -420,7 +432,9 @@ public class PolicyTransactionService {
 
         // 6. Capture the BEFORE snapshot.
         int beforeVersion = getNextVersionNumber(period);
-        saveSnapshot(period, transaction, beforeVersion, "BEFORE");
+        policySnapshotService.saveSnapshot(
+                period, transaction, beforeVersion, "BEFORE"
+        );
 
         // 7. Apply the requested changes.
         if (request.getRevisedPremium() != null) {
@@ -435,7 +449,9 @@ public class PolicyTransactionService {
 
         // 8. Capture the AFTER snapshot.
         int afterVersion = getNextVersionNumber(period);
-        saveSnapshot(period, transaction, afterVersion, "AFTER");
+        policySnapshotService.saveSnapshot(
+                period, transaction, afterVersion, "AFTER"
+        );
 
         // 9. Complete the OOS transaction.
         transaction.setStatus("COMPLETED");
@@ -453,34 +469,6 @@ public class PolicyTransactionService {
                         "No initial policy version found for policy period: "
                                 + period.getId()
                 ));
-    }
-
-    private void saveSnapshot(
-            PolicyPeriod period,
-            PolicyTransaction transaction,
-            int versionNumber,
-            String snapshotType
-    ) {
-        Map<String, Object> snapshot = new LinkedHashMap<>();
-
-        snapshot.put("policyId", period.getPolicy().getId().toString());
-        snapshot.put("policyNumber", period.getPolicy().getPolicyNumber());
-        snapshot.put("termNumber", period.getTermNumber());
-        snapshot.put("startDate", period.getStartDate().toString());
-        snapshot.put("endDate", period.getEndDate().toString());
-        snapshot.put("premium", period.getPremium());
-        snapshot.put("coverageAmount", period.getCoverageAmount());
-        snapshot.put("status", period.getStatus());
-        snapshot.put("issuedAt", period.getIssuedAt().toString());
-
-        PolicyVersion version = new PolicyVersion();
-        version.setPolicyPeriod(period);
-        version.setTransaction(transaction);
-        version.setVersionNumber(versionNumber);
-        version.setSnapshotType(snapshotType);
-        version.setPolicySnapshot(snapshot);
-
-        policyVersionRepository.saveAndFlush(version);
     }
 
     private PolicyTransactionResponse mapToResponse(
