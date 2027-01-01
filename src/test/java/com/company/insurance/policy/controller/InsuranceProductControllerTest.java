@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -142,6 +143,7 @@ class InsuranceProductControllerTest {
                 productId,
                 "HLT001",
                 "Health Insurance",
+                new BigDecimal("0.015000"),
                 true,
                 LocalDateTime.of(2026, 12, 1, 10, 0),
                 LocalDateTime.of(2026, 12, 2, 10, 0)

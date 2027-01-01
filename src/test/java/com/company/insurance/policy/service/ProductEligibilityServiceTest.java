@@ -1,3 +1,4 @@
+
 package com.company.insurance.policy.service;
 
 import com.company.insurance.policy.entity.InsuranceProduct;
@@ -18,6 +19,7 @@ class ProductEligibilityServiceTest {
     private InsuranceProduct insuranceProduct;
 
     private LocalDate requestedStartDate;
+    private LocalDate requestedEndDate;
 
     private BigDecimal requestedCoverageAmount;
 
@@ -50,9 +52,22 @@ class ProductEligibilityServiceTest {
         insuranceProduct.setEffectiveTo(null);
 
         requestedStartDate = LocalDate.of(2027, 1, 1);
+        requestedEndDate = LocalDate.of(2027, 12, 31);
 
         requestedCoverageAmount =
                 new BigDecimal("500000.00");
+    }
+
+    // Helper method
+
+    private void validateEligibility() {
+
+        productEligibilityService.validateEligibility(
+                insuranceProduct,
+                requestedStartDate,
+                requestedEndDate,
+                requestedCoverageAmount
+        );
     }
 
     // 1. Eligible product
@@ -60,13 +75,7 @@ class ProductEligibilityServiceTest {
     @Test
     void shouldAcceptEligibleProduct() {
 
-        assertDoesNotThrow(() ->
-                productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
-        );
+        assertDoesNotThrow(this::validateEligibility);
     }
 
     // 2. Inactive product
@@ -78,11 +87,7 @@ class ProductEligibilityServiceTest {
 
         ProductEligibilityException exception = assertThrows(
                 ProductEligibilityException.class,
-                () -> productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
+                this::validateEligibility
         );
 
         assertTrue(exception.getMessage().contains(
@@ -99,11 +104,7 @@ class ProductEligibilityServiceTest {
 
         ProductEligibilityException exception = assertThrows(
                 ProductEligibilityException.class,
-                () -> productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
+                this::validateEligibility
         );
 
         assertTrue(exception.getMessage().contains(
@@ -111,28 +112,22 @@ class ProductEligibilityServiceTest {
         ));
     }
 
-    // 4. Requested start date after expiry date
+    // 4. Requested end date after product expiry
 
     @Test
-    void shouldRejectStartDateAfterExpiryDate() {
+    void shouldRejectEndDateAfterExpiryDate() {
 
         insuranceProduct.setEffectiveTo(
-                LocalDate.of(2026, 12, 31)
+                LocalDate.of(2027, 6, 30)
         );
-
-        requestedStartDate = LocalDate.of(2027, 1, 1);
 
         ProductEligibilityException exception = assertThrows(
                 ProductEligibilityException.class,
-                () -> productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
+                this::validateEligibility
         );
 
         assertTrue(exception.getMessage().contains(
-                "after the product expiry date"
+                "Requested end date is after the product expiry date"
         ));
     }
 
@@ -146,11 +141,7 @@ class ProductEligibilityServiceTest {
 
         ProductEligibilityException exception = assertThrows(
                 ProductEligibilityException.class,
-                () -> productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
+                this::validateEligibility
         );
 
         assertTrue(exception.getMessage().contains(
@@ -168,11 +159,7 @@ class ProductEligibilityServiceTest {
 
         ProductEligibilityException exception = assertThrows(
                 ProductEligibilityException.class,
-                () -> productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
+                this::validateEligibility
         );
 
         assertTrue(exception.getMessage().contains(
@@ -186,14 +173,9 @@ class ProductEligibilityServiceTest {
     void shouldAcceptStartDateOnEffectiveDate() {
 
         requestedStartDate = LocalDate.of(2026, 1, 1);
+        requestedEndDate = LocalDate.of(2026, 12, 31);
 
-        assertDoesNotThrow(() ->
-                productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
-        );
+        assertDoesNotThrow(this::validateEligibility);
     }
 
     // 8. Coverage exactly at minimum
@@ -204,13 +186,7 @@ class ProductEligibilityServiceTest {
         requestedCoverageAmount =
                 new BigDecimal("100000.00");
 
-        assertDoesNotThrow(() ->
-                productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
-        );
+        assertDoesNotThrow(this::validateEligibility);
     }
 
     // 9. Coverage exactly at maximum
@@ -221,32 +197,88 @@ class ProductEligibilityServiceTest {
         requestedCoverageAmount =
                 new BigDecimal("10000000.00");
 
-        assertDoesNotThrow(() ->
-                productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
-        );
+        assertDoesNotThrow(this::validateEligibility);
     }
 
-    // 10. Start date exactly on expiry date
+    // 10. Requested end date exactly on product expiry date
 
     @Test
-    void shouldAcceptStartDateOnExpiryDate() {
+    void shouldAcceptEndDateOnExpiryDate() {
 
         insuranceProduct.setEffectiveTo(
                 LocalDate.of(2027, 12, 31)
         );
 
-        requestedStartDate = LocalDate.of(2027, 12, 31);
+        requestedEndDate = LocalDate.of(2027, 12, 31);
 
-        assertDoesNotThrow(() ->
-                productEligibilityService.validateEligibility(
-                        insuranceProduct,
-                        requestedStartDate,
-                        requestedCoverageAmount
-                )
+        assertDoesNotThrow(this::validateEligibility);
+    }
+
+    // 11. Null requested start date
+
+    @Test
+    void shouldRejectNullStartDate() {
+
+        requestedStartDate = null;
+
+        ProductEligibilityException exception = assertThrows(
+                ProductEligibilityException.class,
+                this::validateEligibility
         );
+
+        assertTrue(exception.getMessage().contains(
+                "Requested start date and end date are required"
+        ));
+    }
+
+    // 12. Null requested end date
+
+    @Test
+    void shouldRejectNullEndDate() {
+
+        requestedEndDate = null;
+
+        ProductEligibilityException exception = assertThrows(
+                ProductEligibilityException.class,
+                this::validateEligibility
+        );
+
+        assertTrue(exception.getMessage().contains(
+                "Requested start date and end date are required"
+        ));
+    }
+
+    // 13. End date equal to start date
+
+    @Test
+    void shouldRejectEndDateEqualToStartDate() {
+
+        requestedEndDate = requestedStartDate;
+
+        ProductEligibilityException exception = assertThrows(
+                ProductEligibilityException.class,
+                this::validateEligibility
+        );
+
+        assertTrue(exception.getMessage().contains(
+                "Requested end date must be after the requested start date"
+        ));
+    }
+
+    // 14. End date before start date
+
+    @Test
+    void shouldRejectEndDateBeforeStartDate() {
+
+        requestedEndDate = LocalDate.of(2026, 12, 31);
+
+        ProductEligibilityException exception = assertThrows(
+                ProductEligibilityException.class,
+                this::validateEligibility
+        );
+
+        assertTrue(exception.getMessage().contains(
+                "Requested end date must be after the requested start date"
+        ));
     }
 }

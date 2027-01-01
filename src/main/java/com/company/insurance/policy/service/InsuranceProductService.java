@@ -1,4 +1,3 @@
-
 package com.company.insurance.policy.service;
 
 import com.company.insurance.policy.dto.InsuranceProductResponse;
@@ -59,6 +58,7 @@ public class InsuranceProductService {
                 product.getId(),
                 product.getProductCode(),
                 product.getProductName(),
+                product.getPremiumRate(),
                 product.getActive(),
                 product.getCreatedAt(),
                 product.getUpdatedAt()

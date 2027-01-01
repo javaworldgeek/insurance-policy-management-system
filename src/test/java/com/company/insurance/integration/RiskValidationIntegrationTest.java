@@ -301,12 +301,16 @@ class RiskValidationIntegrationTest {
 
         product.setProductCode(productCode);
         product.setProductName("Risk Integration Product");
+        product.setPremiumRate(new BigDecimal("0.012500"));
+
         product.setMinimumCoverageAmount(
                 new BigDecimal("100000.00")
         );
+
         product.setMaximumCoverageAmount(
                 new BigDecimal("50000000.00")
         );
+
         product.setEffectiveFrom(LocalDate.of(2026, 1, 1));
         product.setEffectiveTo(null);
         product.setActive(true);
@@ -318,6 +322,7 @@ class RiskValidationIntegrationTest {
                         customer.getId(),
                         product.getId(),
                         LocalDate.of(2027, 1, 1),
+                        LocalDate.of(2027, 12, 31),
                         new BigDecimal("5000000.00")
                 );
 

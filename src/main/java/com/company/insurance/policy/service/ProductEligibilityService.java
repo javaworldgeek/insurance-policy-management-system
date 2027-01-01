@@ -13,9 +13,23 @@ public class ProductEligibilityService {
     public void validateEligibility(
             InsuranceProduct product,
             LocalDate requestedStartDate,
+            LocalDate requestedEndDate,
             BigDecimal requestedCoverageAmount) {
 
-        // 1. Validate product active status
+        // 1. Validate requested policy term
+        if (requestedStartDate == null || requestedEndDate == null) {
+            throw new ProductEligibilityException(
+                    "Requested start date and end date are required"
+            );
+        }
+
+        if (!requestedEndDate.isAfter(requestedStartDate)) {
+            throw new ProductEligibilityException(
+                    "Requested end date must be after the requested start date"
+            );
+        }
+
+        // 2. Validate product active status
         if (!Boolean.TRUE.equals(product.getActive())) {
             throw new ProductEligibilityException(
                     "Insurance product is inactive: "
@@ -23,7 +37,7 @@ public class ProductEligibilityService {
             );
         }
 
-        // 2. Validate effective start date
+        // 3. Validate effective start date
         if (requestedStartDate.isBefore(product.getEffectiveFrom())) {
             throw new ProductEligibilityException(
                     "Requested start date is before the product effective date: "
@@ -31,19 +45,19 @@ public class ProductEligibilityService {
             );
         }
 
-        // 3. Validate effective end date, if configured
+        // 4. Validate effective end date, if configured
         LocalDate effectiveTo = product.getEffectiveTo();
 
         if (effectiveTo != null
-                && requestedStartDate.isAfter(effectiveTo)) {
+                && requestedEndDate.isAfter(effectiveTo)) {
 
             throw new ProductEligibilityException(
-                    "Requested start date is after the product expiry date: "
+                    "Requested end date is after the product expiry date: "
                             + effectiveTo
             );
         }
 
-        // 4. Validate minimum coverage
+        // 5. Validate minimum coverage
         if (requestedCoverageAmount.compareTo(
                 product.getMinimumCoverageAmount()) < 0) {
 
@@ -55,7 +69,7 @@ public class ProductEligibilityService {
             );
         }
 
-        // 5. Validate maximum coverage
+        // 6. Validate maximum coverage
         if (requestedCoverageAmount.compareTo(
                 product.getMaximumCoverageAmount()) > 0) {
 

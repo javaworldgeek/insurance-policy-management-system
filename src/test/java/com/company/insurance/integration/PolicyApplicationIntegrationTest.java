@@ -104,6 +104,37 @@ class PolicyApplicationIntegrationTest {
         assertThat(applicationNumber)
                 .matches("APP-\\d{4}-\\d{6}");
 
+        // Assert: requested policy term persisted correctly
+        LocalDate persistedStartDate = jdbcTemplate.queryForObject(
+                """
+                SELECT requested_start_date
+                FROM policy_applications
+                WHERE customer_id = ?
+                  AND product_id = ?
+                """,
+                LocalDate.class,
+                customer.getId(),
+                product.getId()
+        );
+
+        LocalDate persistedEndDate = jdbcTemplate.queryForObject(
+                """
+                SELECT requested_end_date
+                FROM policy_applications
+                WHERE customer_id = ?
+                  AND product_id = ?
+                """,
+                LocalDate.class,
+                customer.getId(),
+                product.getId()
+        );
+
+        assertThat(persistedStartDate)
+                .isEqualTo(LocalDate.of(2027, 1, 1));
+
+        assertThat(persistedEndDate)
+                .isEqualTo(LocalDate.of(2027, 12, 31));
+
         // Assert: initial status history persisted
         Integer historyCount = jdbcTemplate.queryForObject(
                 """
@@ -231,6 +262,7 @@ class PolicyApplicationIntegrationTest {
                 "INT-" + UUID.randomUUID().toString().substring(0, 8)
         );
         product.setProductName("Integration Test Product");
+        product.setPremiumRate(new BigDecimal("0.012500"));
 
         // Product eligibility configuration
         product.setMinimumCoverageAmount(
@@ -257,6 +289,7 @@ class PolicyApplicationIntegrationTest {
                 customerId,
                 productId,
                 LocalDate.of(2027, 1, 1),
+                LocalDate.of(2027, 12, 31),
                 new BigDecimal("5000000.00")
         );
     }

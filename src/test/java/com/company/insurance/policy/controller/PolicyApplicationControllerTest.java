@@ -221,6 +221,7 @@ class PolicyApplicationControllerTest {
                     "customerId": "%s",
                     "productId": "%s",
                     "requestedStartDate": "2027-01-01",
+                    "requestedEndDate": "2027-12-31",
                     "requestedCoverageAmount": 5000000.00
                 }
                 """.formatted(customerId, productId);
@@ -358,6 +359,7 @@ class PolicyApplicationControllerTest {
                     "customerId": "%s",
                     "productId": "%s",
                     "requestedStartDate": "2027-01-01",
+                    "requestedEndDate": "2027-12-31",
                     "requestedCoverageAmount": 5000000.00
                 }
                 """.formatted(customerId, productId);

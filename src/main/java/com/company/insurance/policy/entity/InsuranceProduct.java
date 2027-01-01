@@ -29,6 +29,14 @@ public class InsuranceProduct {
     @Column(name = "product_name", nullable = false)
     private String productName;
 
+    // Configurable premium pricing
+
+    @Column(name = "premium_rate",
+            nullable = false,
+            precision = 8,
+            scale = 6)
+    private BigDecimal premiumRate;
+
     // Product eligibility configuration
 
     @Column(name = "minimum_coverage_amount",

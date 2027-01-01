@@ -4,6 +4,7 @@ package com.company.insurance.exception;
 import com.company.insurance.policy.exception.CustomerNotFoundException;
 import com.company.insurance.policy.exception.InsuranceProductNotFoundException;
 import com.company.insurance.policy.exception.PolicyApplicationNotFoundException;
+import com.company.insurance.policy.exception.ProductEligibilityException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -202,4 +203,30 @@ class GlobalExceptionHandlerTest {
         assertTrue(body.details().isEmpty());
         assertNotNull(body.timestamp());
     }
+
+        @Test
+        void shouldReturn422WhenProductEligibilityFails() {
+
+        ProductEligibilityException exception =
+                new ProductEligibilityException(
+                        "Requested coverage is not available for this product"
+                );
+
+        ResponseEntity<ApiErrorResponse> response =
+                globalExceptionHandler.handleProductEligibility(exception);
+
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
+        assertNotNull(response.getBody());
+
+        ApiErrorResponse body = response.getBody();
+
+        assertEquals(422, body.status());
+        assertEquals("UNPROCESSABLE_ENTITY", body.error());
+        assertEquals(
+                "Requested coverage is not available for this product",
+                body.message()
+        );
+        assertTrue(body.details().isEmpty());
+        assertNotNull(body.timestamp());
+}
 }
